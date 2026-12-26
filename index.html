@@ -142,6 +142,21 @@ button { cursor: pointer; }
 .search-row { display: flex; gap: 8px; margin-top: 16px; }
 .scanov { position: fixed; inset: 0; z-index: 300; background: rgba(20,18,30,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; }
 .scanov[hidden] { display: none; }
+.covpanel { width: min(96vw, 640px); max-height: 92vh; overflow: auto; background: var(--surface); color: var(--fg); border-radius: 24px; padding: 18px; }
+.covhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.covhead h3 { margin: 0; font-size: 18px; }
+.covgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; margin-top: 12px; }
+.covgrid button { border: 0; padding: 0; background: var(--surface-2); border-radius: 10px; overflow: hidden; aspect-ratio: 2 / 3; cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
+.covgrid button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.covgrid button.on { box-shadow: 0 0 0 3px #7c6cf0; }
+.covpickbox { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.covpickhead { display: flex; gap: 12px; align-items: flex-start; }
+.covpickhead img { width: 64px; border-radius: 8px; }
+.covpickhead > div { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.covpickhead input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); font: 500 15px var(--font); box-sizing: border-box; }
+.covlist { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-height: 38vh; overflow: auto; }
+.covlist button { text-align: left; border: 0; border-radius: 12px; padding: 11px 12px; background: var(--surface-2); color: var(--fg); font: 600 14px var(--font); cursor: pointer; }
+.covlist button small { display: block; font-weight: 500; opacity: .65; margin-top: 2px; }
 .scanbox { position: relative; width: min(92vw, 520px); aspect-ratio: 4/3; border-radius: 24px; overflow: hidden; background: #000; box-shadow: 0 0 0 3px rgba(255,255,255,.5); }
 .scanbox video { width: 100%; height: 100%; object-fit: cover; }
 .scanline { position: absolute; left: 8%; right: 8%; top: 50%; height: 2px; background: #ff6b81; box-shadow: 0 0 12px #ff6b81; animation: scn 1.6s ease-in-out infinite alternate; }
@@ -827,6 +842,11 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
         <button id="btn-covers-stop" class="btn small" type="button" hidden>Arrêter</button>
       </div>
       <p id="cv-note" class="note" role="status" hidden></p>
+      <div class="setrow" style="margin-top:12px">
+        <button id="btn-covimp" class="btn small" type="button">Importer mes couvertures (fichier)</button>
+        <input id="covimp-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="covimp-note" class="note" role="status" hidden></p>
     </div>
 
     <div class="setcard">
@@ -1026,6 +1046,17 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   </div>
 </div>
 
+    <div id="covov" class="scanov" hidden role="dialog" aria-label="Attribuer les couvertures">
+      <div class="covpanel">
+        <div class="covhead"><h3 id="cov-title">Couvertures à attribuer</h3><button id="cov-close" class="btn small" type="button">Terminer</button></div>
+        <p id="cov-help" class="note">Touche une couverture, puis choisis le livre qui correspond.</p>
+        <div id="cov-grid" class="covgrid"></div>
+        <div id="cov-pick" class="covpickbox" hidden>
+          <div class="covpickhead"><img id="cov-pick-img" alt=""><div><input id="cov-q" type="search" placeholder="Chercher un livre…" autocomplete="off" aria-label="Chercher un livre"><button id="cov-skip" class="btn small ghost" type="button">Annuler</button></div></div>
+          <div id="cov-list" class="covlist"></div>
+        </div>
+      </div>
+    </div>
     <div id="scanov" class="scanov" hidden role="dialog" aria-label="Scanner un code-barres">
       <div class="scanbox"><video id="scanv" playsinline muted></video><div class="scanline"></div></div>
       <p id="scanmsg" class="scanmsg">Place le code-barres du livre dans le cadre</p>
@@ -2703,6 +2734,94 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     }
     return null;
   }
+
+  // ---------- Import de couvertures depuis un fichier ----------
+  var CI = { covers: [], pending: [], sel: null };
+  function jhash(str) { var hh = 0; for (var k = 0; k < str.length; k++) hh = (Math.imul(31, hh) + str.charCodeAt(k)) | 0; return hh; }
+  var CSTOP = { les: 1, des: 1, une: 1, the: 1, and: 1, par: 1, pour: 1, dans: 1, sur: 1, avec: 1, tome: 1, vol: 1, aux: 1, que: 1, qui: 1, est: 1 };
+  function ttokens(t) { return words(mainTitle(t)).filter(function (w) { return !CSTOP[w]; }); }
+  function coverScore(c, it) {
+    var oc = ' ' + c.o + ' ', ons = c.o.replace(/ /g, ''), tt = ttokens(it.title);
+    if (!tt.length) return 0;
+    var tot = 0, got = 0, strong = 0;
+    tt.forEach(function (w) {
+      tot += w.length;
+      if (oc.indexOf(' ' + w + ' ') >= 0) { got += w.length; if (w.length >= 4) strong++; }
+      else if (w.length >= 5 && ons.indexOf(w) >= 0) { got += w.length * 0.8; strong++; }
+    });
+    if (!strong) return 0;
+    var f = got / tot, au = words(lastName(it.creator)).filter(function (w) { return w.length >= 3; });
+    var ab = au.length && au.some(function (w) { return oc.indexOf(' ' + w + ' ') >= 0 || (w.length >= 5 && ons.indexOf(w) >= 0); }) ? 0.15 : 0;
+    return f >= 0.5 ? Math.min(1, f * 0.85 + ab) : 0;
+  }
+  function hashKeys(it) {
+    var ks = [it.title, it.isbn, it.id, (it.title || '') + (it.creator || ''), (it.creator || '') + (it.title || ''), (it.title || '') + ' ' + (it.creator || ''), (it.creator || '') + ' ' + (it.title || '')];
+    ks = ks.filter(Boolean); ks = ks.concat(ks.map(function (k) { return String(k).toLowerCase(); }));
+    var d = cleanIsbn(it.isbn); if (d) { ks.push(d); isbnPair(d).forEach(function (x) { ks.push(x); }); }
+    return ks;
+  }
+  function matchCovers(covers, books) {
+    var res = [], pend = [], byHash = {};
+    books.forEach(function (b) { hashKeys(b).forEach(function (k) { byHash[jhash(String(k))] = byHash[jhash(String(k))] || b; }); });
+    var cand = [];
+    covers.forEach(function (c, ci) {
+      if (byHash[c.h]) { cand.push({ ci: ci, b: byHash[c.h], sc: 5, amb: false }); return; }
+      var list = books.map(function (b) { return { b: b, sc: coverScore(c, b) }; }).filter(function (x) { return x.sc >= 0.5; }).sort(function (a, z) { return z.sc - a.sc; });
+      if (!list.length) return;
+      var amb = list.length > 1 && list[0].sc - list[1].sc < 0.1 && norm(list[0].b.title) !== norm(list[1].b.title);
+      if (!amb) cand.push({ ci: ci, b: list[0].b, sc: list[0].sc, amb: false });
+    });
+    cand.sort(function (a, z) { return z.sc - a.sc; });
+    var usedB = {}, usedC = {};
+    cand.forEach(function (x) { if (usedB[x.b.id] || usedC[x.ci]) return; usedB[x.b.id] = 1; usedC[x.ci] = 1; res.push(x); });
+    covers.forEach(function (c, ci) { if (!usedC[ci]) pend.push(ci); });
+    return { matched: res, pending: pend };
+  }
+  async function importCoversFile(file) {
+    note('#covimp-note', 'Lecture du fichier…');
+    var d;
+    try { d = JSON.parse(await file.text()); } catch (e) { note('#covimp-note', 'Fichier illisible. Il faut le fichier « MesCouvertures.json » préparé pour toi.'); return; }
+    var cv = d && Array.isArray(d.covers) ? d.covers.filter(function (c) { return c && typeof c.img === 'string' && c.img.indexOf('data:image/jpeg;base64,') === 0; }) : [];
+    if (!cv.length) { note('#covimp-note', 'Aucune couverture trouvée dans ce fichier.'); return; }
+    var books = S.items.filter(function (i) { return i.type === 'livre' && !i.posterUrl && !i.posterId; });
+    var m = matchCovers(cv, books);
+    var upd = m.matched.map(function (x) { return Object.assign({}, x.b, { posterUrl: cv[x.ci].img, updatedAt: Date.now() }); });
+    if (upd.length) await saveMany(upd);
+    CI.covers = cv; CI.pending = m.pending.slice(); CI.sel = null;
+    note('#covimp-note', upd.length + ' couverture(s) associée(s) automatiquement sur ' + cv.length + '.' + (CI.pending.length ? ' ' + CI.pending.length + ' à attribuer à la main.' : ' Tout est attribué.'));
+    paintCoverCard();
+    if (CI.pending.length) openCovOv();
+  }
+  function openCovOv() { CI.sel = null; $('#covov').hidden = false; paintCovOv(); }
+  function closeCovOv() { $('#covov').hidden = true; if (CI.pending.length) note('#covimp-note', CI.pending.length + ' couverture(s) pas encore attribuée(s). Réimporte le fichier pour reprendre.'); }
+  function paintCovOv() {
+    var g = $('#cov-grid'); g.replaceChildren();
+    $('#cov-title').textContent = CI.pending.length ? CI.pending.length + ' couverture(s) à attribuer' : 'Tout est attribué';
+    CI.pending.forEach(function (ci) {
+      g.append(h('button', { type: 'button', class: CI.sel === ci ? 'on' : '', 'aria-label': 'Couverture à attribuer', onclick: function () { CI.sel = ci; paintCovOv(); } }, h('img', { src: CI.covers[ci].img, alt: '' })));
+    });
+    var box = $('#cov-pick'); box.hidden = CI.sel == null;
+    if (CI.sel != null) { $('#cov-pick-img').src = CI.covers[CI.sel].img; paintCovList(); }
+  }
+  function paintCovList() {
+    var q = norm($('#cov-q').value), c = CI.covers[CI.sel], list = S.items.filter(function (i) { return i.type === 'livre' && !i.posterUrl && !i.posterId; });
+    if (q) list = list.filter(function (i) { return norm(i.title + ' ' + i.creator).indexOf(q) >= 0; });
+    else list = list.map(function (b) { return { b: b, sc: coverScore(c, b) }; }).sort(function (a, z) { return z.sc - a.sc || a.b.title.localeCompare(z.b.title, 'fr'); }).map(function (x) { return x.b; });
+    var box = $('#cov-list'); box.replaceChildren();
+    if (!list.length) { box.append(h('p', { class: 'note', text: 'Aucun livre sans couverture ne correspond.' })); return; }
+    list.slice(0, 40).forEach(function (b) {
+      box.append(h('button', { type: 'button', onclick: async function () {
+        var ci = CI.sel; if (ci == null) return;
+        await saveMany([Object.assign({}, b, { posterUrl: CI.covers[ci].img, updatedAt: Date.now() })]);
+        CI.pending = CI.pending.filter(function (x) { return x !== ci; }); CI.sel = null; $('#cov-q').value = ''; paintCovOv(); paintCoverCard();
+      } }, b.title, h('small', { text: b.creator || '' })));
+    });
+  }
+  $('#btn-covimp').addEventListener('click', function () { $('#covimp-file').click(); });
+  $('#covimp-file').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) importCoversFile(f).catch(function () { note('#covimp-note', 'Import impossible. Réessaie.'); }); });
+  $('#cov-q').addEventListener('input', function () { if (CI.sel != null) paintCovList(); });
+  $('#cov-skip').addEventListener('click', function () { CI.sel = null; paintCovOv(); });
+  $('#cov-close').addEventListener('click', closeCovOv);
   function paintCoverCard() {
     var card = $('#set-covers'); if (!card) return;
     card.hidden = MODE !== 'site';
