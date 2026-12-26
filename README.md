@@ -24,6 +24,10 @@ Ta liste reste **dans ton navigateur** : le dépôt GitHub ne contient que le co
 2. Dans l'appli : **Paramètres › TMDB** : colle la clé. Elle reste dans ton navigateur (jamais sur GitHub).
 3. À refaire sur chaque appareil (téléphone, ordinateur) tant que la synchronisation n'est pas en place.
 
+## 4 bis. Clé RAWG (jeux vidéo, facultatif)
+1. Compte gratuit sur rawg.io/apidocs, puis **Get API Key**.
+2. Dans l'appli : **Paramètres › Recherche de jeux vidéo (RAWG)** : colle la clé.
+
 ## 5. L'installer sur le téléphone
 - **iPhone (Safari)** : bouton Partager › **Sur l'écran d'accueil**.
 - **Android (Chrome)** : menu ⋮ › **Installer l'application**.

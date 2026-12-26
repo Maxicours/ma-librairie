@@ -231,6 +231,18 @@ h2.sec { margin: 0; font: 700 21px/1.2 var(--font); letter-spacing: -.02em; }
 
 
 
+/* Choix de couverture */
+.coverpick { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.coverpick[hidden] { display: none; }
+.coverpick button { border: 0; padding: 0; border-radius: 8px; overflow: hidden; aspect-ratio: 2 / 3; background: var(--surface-2); cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
+.coverpick button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.coverpick p { grid-column: 1 / -1; margin: 0; font-size: 12.5px; color: var(--muted); }
+/* Jeux vidéo */
+.ov.teal { background: #cdeff0; }
+.tiles.wide { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+.tiles .poster.game, .poster.game { aspect-ratio: 16 / 10; }
+@media (min-width: 900px) { .tiles.wide { grid-template-columns: repeat(auto-fill, 250px); } }
+#sheet[data-ftype="jeu"] .sheet-l .poster-wrap, #sheet[data-ftype="jeu"] #poster-preview { aspect-ratio: 16 / 10; }
 /* Bibliothèque / envies */
 .subtabs { display: flex; gap: 6px; margin: 14px 0 4px; padding: 4px; border-radius: 16px; background: var(--surface-2); max-width: 460px; }
 .subtabs[hidden] { display: none; }
@@ -259,9 +271,9 @@ h2.sec { margin: 0; font: 700 21px/1.2 var(--font); letter-spacing: -.02em; }
 
 /* Ajout rapide */
 .addpanel { padding-bottom: 20px; min-height: min(70dvh, 560px); }
-.addtypes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 14px; }
+.addtypes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 4px 0 14px; }
 .addtypes button { border: 2px solid transparent; border-radius: 18px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; font: 700 14px var(--font); color: var(--fg); background: var(--tb, var(--surface-2)); cursor: pointer; }
-.addtypes button[data-c="film"] { --tb: #ffe1d4; } .addtypes button[data-c="serie"] { --tb: #d3eaff; } .addtypes button[data-c="livre"] { --tb: #d2f3e3; }
+.addtypes button[data-c="film"] { --tb: #ffe1d4; } .addtypes button[data-c="serie"] { --tb: #d3eaff; } .addtypes button[data-c="livre"] { --tb: #d2f3e3; } .addtypes button[data-c="jeu"] { --tb: #e0d7ff; }
 :root[data-theme="dark"] .addtypes button { color: #1d1b2b; }
 .addtypes button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .addtypes button[aria-pressed="true"] { border-color: var(--fg); box-shadow: 0 6px 18px rgba(60, 50, 110, .18); }
@@ -534,6 +546,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
 .dock button[data-nav="film"] { --pc: #ffa985; }
 .dock button[data-nav="serie"] { --pc: #7cc4f2; }
 .dock button[data-nav="livre"] { --pc: #7fd9ae; }
+.dock button[data-nav="jeu"] { --pc: #b9a2ff; }
 .dock button[data-nav="coll"] { --pc: #ff9fc6; }
 .dock button[data-nav="discover"] { --pc: #f2cf6d; }
 .dock button[data-nav="stats"] { --pc: #9fb7ff; }
@@ -682,6 +695,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   <button type="button" data-nav="film"><span class="ic" data-ic="film"></span><span class="lb">Films</span><i class="ct"></i></button>
   <button type="button" data-nav="serie"><span class="ic" data-ic="tv"></span><span class="lb">Séries</span><i class="ct"></i></button>
   <button type="button" data-nav="livre"><span class="ic" data-ic="book"></span><span class="lb">Livres</span><i class="ct"></i></button>
+  <button type="button" data-nav="jeu"><span class="ic" data-ic="game"></span><span class="lb">Jeux</span><i class="ct"></i></button>
   <button type="button" data-nav="coll" class="desk-only"><span class="ic" data-ic="stack"></span><span class="lb">Collections</span><i class="ct"></i></button>
   <button type="button" data-nav="add" class="mob-only addbtn"><span class="ic" data-ic="plus"></span><span class="lb">Ajouter</span></button>
   <span class="dock-sep" aria-hidden="true"></span>
@@ -712,8 +726,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   <section id="view-list">
     <div class="lt"><h1 id="lt-title">Accueil</h1><p id="count">Chargement…</p></div>
     <div class="subtabs" id="subtabs" role="tablist" aria-label="Mes livres" hidden>
-      <button type="button" role="tab" data-sub="lib" aria-selected="true">Ma bibliothèque <i>0</i></button>
-      <button type="button" role="tab" data-sub="wish" aria-selected="false">Mes envies <i>0</i></button>
+      <button type="button" role="tab" data-sub="lib" aria-selected="true"><span>Ma bibliothèque</span> <i>0</i></button>
+      <button type="button" role="tab" data-sub="wish" aria-selected="false"><span>Mes envies</span> <i>0</i></button>
     </div>
     <div class="search-row">
       <div class="search">
@@ -790,6 +804,14 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       </div>
     </div>
 
+    <div class="setcard" id="set-rawg">
+      <h3>Recherche de jeux vidéo (RAWG)</h3>
+      <p>Pour récupérer l’image et les infos d’un jeu en tapant son nom, colle ici ta clé gratuite : crée un compte sur <a href="https://rawg.io/apidocs" target="_blank" rel="noopener">rawg.io/apidocs</a>, clique sur « Get API Key » et copie la clé. Données : RAWG.</p>
+      <div class="field first"><label for="f-rawg">Clé RAWG</label><input id="f-rawg" type="password" autocomplete="off" spellcheck="false" placeholder="Colle la clé ici"></div>
+      <p id="rawg-note" class="note" role="status" hidden></p>
+      <div class="btns" style="margin-top:12px"><button id="btn-rawg-save" class="btn primary small" type="button">Enregistrer la clé</button><button id="btn-rawg-clear" class="btn ghost small" type="button">Retirer la clé</button></div>
+    </div>
+
     <div class="setcard" id="set-covers" hidden>
       <h3>Couvertures des livres</h3>
       <p id="cv-intro">Cherche sur internet la couverture des livres qui n’en ont pas encore (avec l’ISBN si tu l’as, sinon avec le titre et l’auteur).</p>
@@ -849,10 +871,12 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
         <div class="pcol">
           <div id="poster-preview"></div>
           <div id="poster-tools" hidden>
+            <button id="btn-poster-find" class="btn small primary" type="button" hidden>Chercher en ligne</button>
             <button id="btn-poster-pick" class="btn small" type="button">Choisir une image</button>
             <button id="btn-poster-clear" class="btn small ghost" type="button">Retirer l’image</button>
             <input id="poster-file" type="file" accept="image/*" hidden>
           </div>
+          <div id="cover-pick" class="coverpick" hidden></div>
           <p id="poster-note" class="note" hidden>L’ajout d’image n’est pas disponible ici. Une affiche est générée à partir du titre.</p>
         </div>
         <div class="tcol">
@@ -870,11 +894,16 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
               <button type="button" data-type="film">Film</button>
               <button type="button" data-type="serie">Série</button>
               <button type="button" data-type="livre">Livre</button>
+              <button type="button" data-type="jeu">Jeu</button>
             </div>
           </div>
           <div class="two field">
             <div class="field first"><label for="f-year">Année</label><input id="f-year" type="number" inputmode="numeric" min="1880" max="2200" placeholder="2019"></div>
             <div class="field first"><label for="f-creator" id="lbl-creator">Réalisateur</label><input id="f-creator" type="text" maxlength="160"></div>
+          </div>
+          <div class="field" id="f-platx" hidden>
+            <label for="f-platform">Plateforme</label><input id="f-platform" type="text" maxlength="60" list="plat-list" placeholder="PS5, Switch, PC…" autocomplete="off">
+            <datalist id="plat-list"></datalist>
           </div>
         </div>
 
@@ -971,6 +1000,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       <button type="button" data-t="film" data-c="film"></button>
       <button type="button" data-t="serie" data-c="serie"></button>
       <button type="button" data-t="livre" data-c="livre"></button>
+      <button type="button" data-t="jeu" data-c="jeu"></button>
     </div>
     <div class="seg adddest" id="adddest" role="group" aria-label="Destination" hidden>
       <button type="button" data-d="lib">Ma bibliothèque</button><button type="button" data-d="wish">Mes envies</button>
@@ -1035,7 +1065,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   ICONS.stack = '<svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="3"/><path d="M7 6h10M9.5 3h5"/></svg>';
   ICONS.plus = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
   ICONS.chart = '<svg viewBox="0 0 24 24"><path d="M5 20v-9M12 20V4M19 20v-6"/></svg>';
-  var TYPE_IC = { film: 'film', serie: 'tv', livre: 'book' };
+  ICONS.game = '<svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.9 4.9l-.8 3.6a2.4 2.4 0 0 1-4 1.2L14 16h-4l-2.1 1.7a2.4 2.4 0 0 1-4-1.2l-.8-3.6A4 4 0 0 1 7 8z"/><path d="M8 10.5v3M6.5 12h3"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.3" cy="13" r=".6"/></svg>';
+  var TYPE_IC = { film: 'film', serie: 'tv', livre: 'book', jeu: 'game' };
 
   function applyTheme(t) { document.documentElement.setAttribute('data-theme', t); }
   applyTheme((function () { try { return localStorage.getItem('wl.theme') || 'dark'; } catch (e) { return 'dark'; } })());
@@ -1072,7 +1103,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
 
   // ---------- État ----------
   var S = { sort: (function () { try { return localStorage.getItem('wl.sort') || 'recent'; } catch (e) { return 'recent'; } })(), ideas: {}, flag: null, coll: null, renaming: false, bview: (function () { try { return localStorage.getItem('wl.bview') || 'shelf'; } catch (e) { return 'shelf'; } })(), items: [], status: 'all', type: 'all', cat: null, q: '', tab: 'list', col: null, assets: undefined, sample: undefined, loading: true };
-  S.sub = lsGet('wl.sub') === 'wish' ? 'wish' : 'lib';
+  (function () { var sv = {}; try { sv = JSON.parse(lsGet('wl.subs') || '{}') || {}; } catch (e) {} if (!sv.livre && lsGet('wl.sub') === 'wish') sv.livre = 'wish'; S.subs = { livre: sv.livre === 'wish' ? 'wish' : 'lib', jeu: sv.jeu === 'wish' ? 'wish' : 'lib' }; })();
+  Object.defineProperty(S, 'sub', { get: function () { return S.subs[S.type] || 'lib'; }, set: function (v) { S.subs[S.type] = v; } });
   var D = { media: 'video', status: 'idle', kind: null, value: '', label: '', cat: null, groups: [], ctl: null, seq: 0, loadingMore: false, error: null };
   var F = null;
   var lastFocus = null;
@@ -1117,10 +1149,11 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function toInt(v) { var n = parseInt(v, 10); return isFinite(n) && n > 1800 && n < 2200 ? n : null; }
   function str(v, n) { return typeof v === 'string' ? v.trim().slice(0, n) : ''; }
   function range(n) { var a = []; for (var i = 1; i <= n; i++) a.push(i); return a; }
-  function stLabels(type) { return type === 'livre' ? { a_voir: 'À lire', en_cours: 'En cours', vu: 'Lu' } : { a_voir: 'À voir', en_cours: 'En cours', vu: 'Vu' }; }
-  function typeName(t) { return t === 'serie' ? 'Série' : t === 'livre' ? 'Livre' : 'Film'; }
-  function creatorLabel(t) { return t === 'serie' ? 'Créateur' : t === 'livre' ? 'Auteur' : 'Réalisateur'; }
-  var POSTER_HOSTS = ['https://image.tmdb.org/', 'https://books.google.com/', 'https://covers.openlibrary.org/', 'data:image/'];
+  function isOwn(t) { return t === 'livre' || t === 'jeu'; }
+  function stLabels(type) { if (type === 'jeu') return { a_voir: 'À jouer', en_cours: 'En cours', vu: 'Terminé' }; return type === 'livre' ? { a_voir: 'À lire', en_cours: 'En cours', vu: 'Lu' } : { a_voir: 'À voir', en_cours: 'En cours', vu: 'Vu' }; }
+  function typeName(t) { return t === 'serie' ? 'Série' : t === 'livre' ? 'Livre' : t === 'jeu' ? 'Jeu vidéo' : 'Film'; }
+  function creatorLabel(t) { return t === 'serie' ? 'Créateur' : t === 'livre' ? 'Auteur' : t === 'jeu' ? 'Studio' : 'Réalisateur'; }
+  var POSTER_HOSTS = ['https://image.tmdb.org/', 'https://books.google.com/', 'https://covers.openlibrary.org/', 'https://media.rawg.io/', 'data:image/'];
   function safePoster(u) { return typeof u === 'string' && POSTER_HOSTS.some(function (p) { return u.indexOf(p) === 0; }) ? u : null; }
   function posterSrc(it) { return it.posterId ? '/_blob/' + it.posterId : safePoster(it.posterUrl); }
   function toast(msg, label, fn) {
@@ -1132,7 +1165,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function allCats(withForm) {
     var set = new Set();
     S.items.forEach(function (i) { (i.categories || []).forEach(function (c) { set.add(c); }); });
-    if (withForm) { (F && F.type === 'livre' ? BCATS.concat(BHIST_ALL) : CATS).forEach(function (c) { set.add(c); }); if (F) F.cats.forEach(function (c) { set.add(c); }); }
+    if (withForm) { (F && F.type === 'livre' ? BCATS.concat(BHIST_ALL) : F && F.type === 'jeu' ? JCATS : CATS).forEach(function (c) { set.add(c); }); if (F) F.cats.forEach(function (c) { set.add(c); }); }
     return Array.from(set).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
   }
   function gradient(title) {
@@ -1287,7 +1320,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   async function getJson(url) {
     var r;
     try { r = await fetch(url); } catch (e) { throw { code: 'network' }; }
-    if (!r.ok) throw { code: 'http' };
+    if (!r.ok) throw { code: 'http', status: r.status };
     return r.json();
   }
   async function bookSearch(kind, value) {
@@ -1353,7 +1386,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function matches(it) {
     if (S.type !== 'all' && it.type !== S.type) return false;
     if (S.flag === 'loan' && !it.loanTo) return false;
-    if (S.type === 'livre' && (S.sub === 'wish') !== !!it.buy) return false;
+    if (isOwn(S.type) && (S.sub === 'wish') !== !!it.buy) return false;
     if (S.cat && (it.categories || []).indexOf(S.cat) < 0) return false;
     if (S.q) {
       var hay = norm([it.title, it.creator, (it.categories || []).join(' ')].join(' '));
@@ -1373,14 +1406,14 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   }
   function renderTabs() {
     var cur = S.tab === 'list' ? S.type : S.tab;
-    var cnt = { all: S.items.length, film: 0, serie: 0, livre: 0, coll: collNames().length };
+    var cnt = { all: S.items.length, film: 0, serie: 0, livre: 0, jeu: 0, coll: collNames().length };
     S.items.forEach(function (i) { if (cnt[i.type] !== undefined) cnt[i.type]++; });
     $$('#tabs button').forEach(function (b) {
       var k = b.dataset.nav;
       if (k === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
       var c = b.querySelector('.ct'); if (c) c.textContent = !S.loading && cnt[k] ? String(cnt[k]) : '';
     });
-    var T = { all: 'Accueil', film: 'Films', serie: 'Séries', livre: 'Livres' };
+    var T = { all: 'Accueil', film: 'Films', serie: 'Séries', livre: 'Livres', jeu: 'Jeux vidéo' };
     $('#lt-title').textContent = T[S.type] || 'Bibliothèque';
     $('#backrow').hidden = S.tab === 'list' && S.type === 'all';
     $('#view-list').hidden = S.tab !== 'list';
@@ -1392,45 +1425,46 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     $$('#s-bview button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.bview)); });
   }
   function renderCount() {
-    var pool = S.items.filter(function (i) { return S.type === 'all' || (i.type === S.type && (S.type !== 'livre' || (S.sub === 'wish') === !!i.buy)); });
+    var pool = S.items.filter(function (i) { return S.type === 'all' || (i.type === S.type && (!isOwn(S.type) || (S.sub === 'wish') === !!i.buy)); });
     var n = pool.length;
     var a = pool.filter(function (i) { return i.status === 'a_voir'; }).length;
     var e = pool.filter(function (i) { return i.status === 'en_cours'; }).length;
-    var w = S.type === 'livre' ? 'à lire' : S.type === 'all' ? 'à voir ou lire' : 'à voir';
+    var w = S.type === 'livre' ? 'à lire' : S.type === 'jeu' ? 'à jouer' : S.type === 'all' ? 'à voir ou lire' : 'à voir';
     $('#count').textContent = S.loading ? 'Chargement…'
-      : S.type === 'livre' && S.sub === 'wish' ? (n ? n + ' livre' + (n > 1 ? 's' : '') + ' que j’aimerais avoir ou lire' : 'Aucune envie pour l’instant')
+      : isOwn(S.type) && S.sub === 'wish' ? (n ? n + (S.type === 'jeu' ? ' jeu' + (n > 1 ? 'x' : '') + ' que j’aimerais avoir' : ' livre' + (n > 1 ? 's' : '') + ' que j’aimerais avoir ou lire') : 'Aucune envie pour l’instant')
       : n === 0 ? 'Aucun titre pour l’instant'
       : n + ' titre' + (n > 1 ? 's' : '') + ' · ' + a + ' ' + w + ' · ' + e + ' en cours';
   }
   function renderFilters() {
     var counts = { all: S.items.length, a_voir: 0, en_cours: 0, vu: 0 };
-    S.items.forEach(function (i) { if ((S.type === 'all' || i.type === S.type) && (S.type !== 'livre' || (S.sub === 'wish') === !!i.buy) && counts[i.status] !== undefined) counts[i.status]++; });
+    S.items.forEach(function (i) { if ((S.type === 'all' || i.type === S.type) && (!isOwn(S.type) || (S.sub === 'wish') === !!i.buy) && counts[i.status] !== undefined) counts[i.status]++; });
     counts.all = counts.a_voir + counts.en_cours + counts.vu;
     var st = $('#f-status');
     st.replaceChildren();
-    var SL = S.type === 'livre' ? ['À lire', 'Lus'] : S.type === 'all' ? ['À voir ou lire', 'Terminés'] : ['À voir', 'Vus'];
+    var SL = S.type === 'jeu' ? ['À jouer', 'Terminés'] : S.type === 'livre' ? ['À lire', 'Lus'] : S.type === 'all' ? ['À voir ou lire', 'Terminés'] : ['À voir', 'Vus'];
     [['all', 'Tout'], ['a_voir', SL[0]], ['en_cours', 'En cours'], ['vu', SL[1]]].forEach(function (d) {
       st.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.status === d[0]), onclick: function () { S.status = d[0]; render(); } }, d[1], h('i', { text: String(counts[d[0]]) })));
     });
     var cset = new Set();
-    S.items.forEach(function (i) { if ((S.type === 'all' || i.type === S.type) && (S.type !== 'livre' || (S.sub === 'wish') === !!i.buy)) (i.categories || []).forEach(function (c) { cset.add(c); }); });
+    S.items.forEach(function (i) { if ((S.type === 'all' || i.type === S.type) && (!isOwn(S.type) || (S.sub === 'wish') === !!i.buy)) (i.categories || []).forEach(function (c) { cset.add(c); }); });
     var cats = Array.from(cset).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
     if (S.cat && cats.indexOf(S.cat) < 0) S.cat = null;
     var box = $('#f-cats');
     box.replaceChildren();
     cats.forEach(function (c) { box.append(dotChip(c, catHue(c), S.cat === c, function () { S.cat = S.cat === c ? null : c; render(); })); });
     var nLoan = S.items.filter(function (i) { return i.loanTo; }).length;
-    if (S.type === 'livre' && S.sub === 'lib') {
+    if (isOwn(S.type) && S.sub === 'lib') {
       st.append(h('span', { class: 'sep' }));
       st.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.flag === 'loan'), onclick: function () { S.flag = S.flag === 'loan' ? null : 'loan'; render(); } }, 'Prêtés', h('i', { text: String(nLoan) })));
     }
-    st.hidden = S.type === 'livre' && S.sub === 'wish';
-    var nLib = S.items.filter(function (i) { return i.type === 'livre' && !i.buy; }).length, nWish = S.items.filter(function (i) { return i.type === 'livre' && i.buy; }).length;
-    $('#subtabs').hidden = S.type !== 'livre';
+    st.hidden = isOwn(S.type) && S.sub === 'wish';
+    var nLib = S.items.filter(function (i) { return i.type === S.type && !i.buy; }).length, nWish = S.items.filter(function (i) { return i.type === S.type && i.buy; }).length;
+    $('#subtabs').hidden = !isOwn(S.type);
     $$('#subtabs button').forEach(function (b) {
       var w = b.dataset.sub === 'wish';
       b.setAttribute('aria-selected', String((S.sub === 'wish') === w));
       b.querySelector('i').textContent = String(w ? nWish : nLib);
+      b.querySelector('span').textContent = w ? 'Mes envies' : (S.type === 'jeu' ? 'Mes jeux' : 'Ma bibliothèque');
     });
     $('#fbar').hidden = S.items.length === 0 || S.type === 'all';
     $('#sort').hidden = S.type === 'all'; $('#sort').value = S.sort;
@@ -1455,12 +1489,12 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     }
     var list = S.items.filter(matches);
     var shown = 0;
-    if (S.type === 'livre' && S.sub === 'wish') {
+    if (isOwn(S.type) && S.sub === 'wish') {
       var wr = list.slice().sort(sorter('a_voir'));
       if (wr.length) { shown = 1; root.append(shelf('Mes envies', wr)); }
       renderEmpty(shown); packAll(); return;
     }
-    var SH = S.type === 'livre' ? ['À lire', 'Déjà lus'] : S.type === 'all' ? ['À voir ou à lire', 'Terminés'] : ['À voir', 'Déjà vus'];
+    var SH = S.type === 'jeu' ? ['À jouer', 'Terminés'] : S.type === 'livre' ? ['À lire', 'Déjà lus'] : S.type === 'all' ? ['À voir ou à lire', 'Terminés'] : ['À voir', 'Déjà vus'];
     [['en_cours', 'En cours'], ['a_voir', SH[0]], ['vu', SH[1]]].forEach(function (d) {
       if (S.status !== 'all' && S.status !== d[0]) return;
       var rows = list.filter(function (i) { return i.status === d[0]; }).sort(sorter(d[0]));
@@ -1504,8 +1538,9 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       h('div', { class: 'shelf-head' }, h('h2', { class: 'sec', text: label }), h('span', { class: 'n', text: String(rows.length) })),
       host);
   }
+  function kindOk(kind, i) { return kind === 'book' ? i.type === 'livre' : kind === 'game' ? i.type === 'jeu' : (i.type === 'film' || i.type === 'serie'); }
   function pickIdea(kind) {
-    var pool = S.items.filter(function (i) { return i.status === 'a_voir' && (kind === 'book' ? i.type === 'livre' : i.type !== 'livre') && !i.buy; });
+    var pool = S.items.filter(function (i) { return i.status === 'a_voir' && kindOk(kind, i) && !i.buy; });
     if (!pool.length) return null;
     var cur = pool.find(function (i) { return i.id === S.ideas[kind]; });
     if (!cur) { cur = pool[Math.floor(Math.random() * pool.length)]; S.ideas[kind] = cur.id; }
@@ -1517,19 +1552,20 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     var pic = h('div', { class: 'pic' }, h('button', { class: 'poster', type: 'button', 'aria-label': 'Ouvrir la fiche de ' + it.title, onclick: function (e) { openFrom(e.currentTarget, it); } }, posterImg(posterSrc(it), it.title)));
     return h('div', { class: 'idea ' + cls }, pic,
       h('div', { class: 'tx' }, h('h3', { text: head }), h('b', { text: it.title }), h('p', { text: [typeName(it.type), it.year, it.creator].filter(Boolean).join(' · ') }),
-        r.n > 1 ? h('button', { class: 'btn small', type: 'button', onclick: function () { var others = S.items.filter(function (i) { return i.status === 'a_voir' && (kind === 'book' ? i.type === 'livre' : i.type !== 'livre') && i.id !== it.id && !i.buy; }); S.ideas[kind] = others[Math.floor(Math.random() * others.length)].id; render(); } }, 'Une autre idée') : null));
+        r.n > 1 ? h('button', { class: 'btn small', type: 'button', onclick: function () { var others = S.items.filter(function (i) { return i.status === 'a_voir' && kindOk(kind, i) && i.id !== it.id && !i.buy; }); S.ideas[kind] = others[Math.floor(Math.random() * others.length)].id; render(); } }, 'Une autre idée') : null));
   }
   function renderHome(root) {
     var Y = new Date().getFullYear(), goal = parseInt(lsGet('wl.goal'), 10) || 20;
     var by = function (t) { return S.items.filter(function (i) { return i.type === t; }); };
     var cnt = function (arr, st) { return arr.filter(function (i) { return i.status === st; }).length; };
     var box = h('div', { class: 'home' });
-    var F2 = by('film'), SE = by('serie'), LI = by('livre').filter(function (i) { return !i.buy; }), WI = by('livre').length - LI.length;
+    var F2 = by('film'), SE = by('serie'), LI = by('livre').filter(function (i) { return !i.buy; }), WI = by('livre').length - LI.length, JI = by('jeu').filter(function (i) { return !i.buy; }), WJ = by('jeu').length - JI.length;
     var ov = function (cls, ic, nav, label, n, sub) { return h('button', { class: 'ov ' + cls, type: 'button', onclick: function () { go(nav); } }, h('span', { class: 'ic' }, icon(ic)), h('div', {}, n != null ? h('div', { class: 'n', text: String(n) }) : null, n != null ? h('b', { text: label }) : h('span', { class: 't', text: label }), h('small', { text: sub }))); };
     box.append(h('section', {}, h('div', { class: 'ovgrid' },
       ov('peach', 'film', 'film', 'Films', F2.length, cnt(F2, 'a_voir') + ' à voir · ' + cnt(F2, 'vu') + ' vus'),
       ov('sky', 'tv', 'serie', 'Séries', SE.length, cnt(SE, 'en_cours') + ' en cours · ' + cnt(SE, 'a_voir') + ' à voir'),
       ov('mint', 'book', 'livre', 'Livres', LI.length, cnt(LI, 'en_cours') + ' en cours · ' + cnt(LI, 'a_voir') + ' à lire' + (WI ? ' · ' + WI + ' envie' + (WI > 1 ? 's' : '') : '')),
+      ov('teal', 'game', 'jeu', 'Jeux vidéo', JI.length, cnt(JI, 'en_cours') + ' en cours · ' + cnt(JI, 'a_voir') + ' à jouer' + (WJ ? ' · ' + WJ + ' envie' + (WJ > 1 ? 's' : '') : '')),
       ov('rose', 'stack', 'coll', 'Collections', collNames().length, 'Mes listes à moi'),
       ov('butter', 'compass', 'discover', 'Découvrir', null, 'Chercher et ajouter un titre'),
       ov('lav', 'chart', 'stats', 'Statistiques', null, 'Mes chiffres et mon objectif'))));
@@ -1542,7 +1578,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       h('div', { class: 'tx' }, h('h3', { text: 'Objectif de lecture ' + Y }), h('b', { text: readY + ' / ' + goal + ' livres' }), h('div', { class: 'bar' }, h('i', { style: 'width:' + Math.min(100, readY / goal * 100) + '%' })), h('p', { text: readY >= goal ? 'Objectif atteint, bravo !' : 'Encore ' + (goal - readY) + ' pour y arriver' }))) : null;
     var late = S.items.filter(function (i) { return i.loanTo && i.loanSince && daysSince(i.loanSince) >= 14; }).sort(function (a, b) { return a.loanSince - b.loanSince; });
     var lateCard = late.length ? h('div', { class: 'idea rose' }, h('div', { class: 'tx' }, h('h3', { text: 'À récupérer' }), h('div', { class: 'rowlist' }, late.slice(0, 4).map(function (i) { return h('button', { type: 'button', onclick: function (e) { openFrom(e.currentTarget, i); } }, h('span', { text: i.title }), h('span', { text: i.loanTo + ' · ' + sinceText(i.loanSince).replace('depuis ', '') })); })))) : null;
-    var ideas = [ideaCard('video', 'butter', 'Ce soir, on regarde ?'), ideaCard('book', 'rose', 'Envie de lire ?'), goalCard, lateCard].filter(Boolean);
+    var ideas = [ideaCard('video', 'butter', 'Ce soir, on regarde ?'), ideaCard('book', 'rose', 'Envie de lire ?'), ideaCard('game', 'teal', 'Envie de jouer ?'), goalCard, lateCard].filter(Boolean);
     if (ideas.length) box.append(h('section', {}, h('h2', { class: 'sec', text: 'Pour aujourd’hui' }), h('div', { class: 'ideas' }, ideas)));
     // Ajouts récents
     var recent = S.items.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }).slice(0, 6);
@@ -1554,7 +1590,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   }
   function shelf(label, rows) {
     if (S.type === 'livre' && S.bview === 'shelf') return bookshelf(label, rows);
-    var grid = h('div', { class: 'tiles', role: 'list' }, rows.map(card));
+    var grid = h('div', { class: 'tiles' + (S.type === 'jeu' ? ' wide' : ''), role: 'list' }, rows.map(card));
     return h('section', { class: 'shelf' },
       h('div', { class: 'shelf-head' },
         h('h2', { class: 'sec', text: label }),
@@ -1563,7 +1599,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   }
   function card(it) {
     var isSerie = it.type === 'serie', lab = it.type === 'film' ? null : progLabel(it), p = it.type === 'film' ? null : pct(it);
-    var poster = h('button', { class: 'poster', type: 'button', 'aria-label': 'Ouvrir la fiche de ' + it.title, onclick: function (e) { openFrom(e.currentTarget, it); } },
+    var poster = h('button', { class: 'poster' + (it.type === 'jeu' ? ' game' : ''), type: 'button', 'aria-label': 'Ouvrir la fiche de ' + it.title, onclick: function (e) { openFrom(e.currentTarget, it); } },
       posterImg(posterSrc(it), it.title),
       h('span', { class: 'glass tl', title: typeName(it.type), 'aria-label': typeName(it.type) }, icon(TYPE_IC[it.type] || 'film')),
       it.example ? h('span', { class: 'glass tr', text: 'Exemple' }) : null,
@@ -1572,7 +1608,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       lab ? h('span', { class: 'glass bl', text: lab }) : null,
       it.rating ? h('span', { class: 'glass br', 'aria-hidden': 'true', text: '★'.repeat(it.rating) }) : null,
       p != null && p > 0 ? h('span', { class: 'pbar', 'aria-hidden': 'true' }, h('i', { style: 'width:' + p + '%' })) : null);
-    var sub = [it.year, (it.categories || []).slice(0, 2).join(', ')].filter(Boolean).join(' · ');
+    var sub = [it.type === 'jeu' ? it.platform : null, it.year, (it.categories || []).slice(0, 2).join(', ')].filter(Boolean).join(' · ');
     var art = h('article', { class: 'card', role: 'listitem' }, poster,
       h('div', { class: 'meta' }, h('h3', { text: it.title }), sub ? h('p', { text: sub }) : null));
     if (isSerie && it.status === 'en_cours') art.append(h('button', { class: 'btn small', type: 'button', onclick: function () { nextEpisode(it); } }, 'Épisode suivant'));
@@ -1594,11 +1630,11 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
           h('button', { class: 'btn ghost', type: 'button', onclick: addExamples }, 'Voir avec 4 exemples')));
     } else {
       var plain = S.type !== 'all' && !S.q && !S.cat && S.status === 'all';
-      var nm = { film: 'film', serie: 'série', livre: 'livre' }[S.type];
-      if (plain && S.type === 'livre' && S.sub === 'wish') box.append(h('h2', { text: 'Ta liste d’envies est vide' }), h('p', { text: 'Ajoute ici les livres que tu aimerais lire ou acheter un jour. Quand tu les as, ils passent dans ta bibliothèque.' }), h('div', { class: 'btns' }, h('button', { class: 'btn primary', type: 'button', onclick: function () { openAdd('livre', 'wish'); } }, '+ Ajouter une envie'), h('button', { class: 'btn', type: 'button', onclick: function () { go('discover'); } }, 'Découvrir')));
-      else if (plain) box.append(h('h2', { text: S.type === 'livre' ? 'Aucun livre pour l’instant' : S.type === 'serie' ? 'Aucune série pour l’instant' : 'Aucun film pour l’instant' }),
+      var nm = { film: 'film', serie: 'série', livre: 'livre', jeu: 'jeu' }[S.type];
+      if (plain && isOwn(S.type) && S.sub === 'wish') box.append(h('h2', { text: 'Ta liste d’envies est vide' }), h('p', { text: S.type === 'jeu' ? 'Ajoute ici les jeux que tu aimerais avoir un jour. Quand tu les as, ils passent dans « Mes jeux ».' : 'Ajoute ici les livres que tu aimerais lire ou acheter un jour. Quand tu les as, ils passent dans ta bibliothèque.' }), h('div', { class: 'btns' }, h('button', { class: 'btn primary', type: 'button', onclick: function () { openAdd(S.type, 'wish'); } }, '+ Ajouter une envie'), h('button', { class: 'btn', type: 'button', onclick: function () { go('discover'); } }, 'Découvrir')));
+      else if (plain) box.append(h('h2', { text: S.type === 'jeu' ? 'Aucun jeu pour l’instant' : S.type === 'livre' ? 'Aucun livre pour l’instant' : S.type === 'serie' ? 'Aucune série pour l’instant' : 'Aucun film pour l’instant' }),
         h('p', { text: 'Ajoute ton premier ' + nm + ' en quelques secondes.' }),
-        h('div', { class: 'btns' }, h('button', { class: 'btn primary', type: 'button', onclick: function () { openAdd(S.type, S.type === 'livre' ? 'lib' : null); } }, '+ Ajouter un ' + nm), h('button', { class: 'btn', type: 'button', onclick: function () { go('discover'); } }, 'Découvrir')));
+        h('div', { class: 'btns' }, h('button', { class: 'btn primary', type: 'button', onclick: function () { openAdd(S.type, isOwn(S.type) ? 'lib' : null); } }, '+ Ajouter un ' + nm), h('button', { class: 'btn', type: 'button', onclick: function () { go('discover'); } }, 'Découvrir')));
       else box.append(h('h2', { text: 'Rien ne correspond' }), h('p', { text: 'Aucun titre de votre liste ne répond à ces filtres.' }),
         h('div', { class: 'btns' }, h('button', { class: 'btn', type: 'button', onclick: resetFilters }, 'Réinitialiser les filtres')));
     }
@@ -1785,15 +1821,16 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     if (btn) { btn.disabled = true; btn.textContent = 'Ajout…'; }
     var rec = Object.assign({}, r);
     if (MODE === 'site' && rec.tmdbId) { try { await tmDetails(rec); } catch (e) { /* fiche partielle acceptée */ } }
+    if (MODE === 'site' && rec.type === 'jeu') { try { await gameDetails(rec); } catch (e) { /* studio non renseigné */ } }
     var now = Date.now();
     try {
       await put({
         id: newId(), title: rec.title, type: rec.type, status: 'a_voir', year: rec.year, creator: rec.creator || '', synopsis: rec.synopsis || '',
         categories: (rec.genres || []).slice(), season: rec.type === 'serie' ? (rec.seasons ? rec.seasons[0].n : 1) : null, episode: rec.type === 'serie' ? 0 : null,
-        runtime: rec.runtime || null, loanTo: '', loanSince: null, buy: rec.type === 'livre' && !!buy, collections: [], seasons: rec.seasons || null, page: rec.type === 'livre' ? 0 : null, pages: rec.pages || null, extId: rec.extId || null, publisher: rec.publisher || '', isbn: rec.isbn || '', rating: 0, comment: '', posterId: null, posterUrl: safePoster(rec.posterUrl), tmdbId: rec.tmdbId || null,
+        runtime: rec.runtime || null, loanTo: '', loanSince: null, buy: isOwn(rec.type) && !!buy, platform: rec.type === 'jeu' ? ((rec.platforms || []).indexOf(lsGet('wl.lastplat')) >= 0 ? lsGet('wl.lastplat') : '') : '', collections: [], seasons: rec.seasons || null, page: rec.type === 'livre' ? 0 : null, pages: rec.pages || null, extId: rec.extId || null, publisher: rec.publisher || '', isbn: rec.isbn || '', rating: 0, comment: '', posterId: null, posterUrl: safePoster(rec.posterUrl), tmdbId: rec.tmdbId || null,
         example: false, createdAt: now, updatedAt: now, seenAt: null
       });
-      toast('« ' + rec.title + ' » ajouté ' + (rec.type === 'livre' ? (buy ? 'à tes envies' : 'à ta bibliothèque') : 'à voir'));
+      toast('« ' + rec.title + ' » ajouté ' + (isOwn(rec.type) ? (buy ? 'à tes envies' : (rec.type === 'jeu' ? 'à tes jeux' : 'à ta bibliothèque')) : 'à voir'));
     } catch (e) { saveError(e); if (btn) { btn.disabled = false; btn.textContent = rec.type === 'livre' ? (buy ? 'Mes envies' : 'Je l’ai déjà') : 'Ajouter à voir'; } }
   }
 
@@ -1858,13 +1895,13 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       page: it.page || 0, pages: it.pages || null, extId: it.extId || null, publisher: it.publisher || '', isbn: it.isbn || '',
       rating: it.rating || 0, cats: (it.categories || []).slice(), posterId: it.posterId || null, posterUrl: safePoster(it.posterUrl),
       pending: null, toDelete: [], seenAt: it.seenAt || null,
-      loanTo: it.loanTo || '', loanSince: it.loanSince || null, buy: !!it.buy, collections: (it.collections || []).slice(), runtime: it.runtime || null
+      loanTo: it.loanTo || '', loanSince: it.loanSince || null, buy: !!it.buy, collections: (it.collections || []).slice(), runtime: it.runtime || null, platform: it.platform || ''
     } : {
       id: null, createdAt: Date.now(), example: false, type: pre ? pre.type : (S.type !== 'all' ? S.type : 'film'), status: 'a_voir', season: 1, episode: 0,
       seasons: pre ? validSeasons(pre.seasons) : null, tmdbId: pre ? pre.tmdbId || null : null, rating: 0, cats: pre ? pre.genres.slice() : [],
       page: 0, pages: pre ? pre.pages || null : null, extId: pre ? pre.extId || null : null, publisher: pre ? pre.publisher || '' : '', isbn: pre ? pre.isbn || '' : '',
       posterId: null, posterUrl: pre ? safePoster(pre.posterUrl) : null, pending: null, toDelete: [], seenAt: null,
-      loanTo: '', loanSince: null, buy: !!(pre && pre.buy), collections: S.tab === 'coll' && S.coll ? [S.coll] : [], runtime: pre ? pre.runtime || null : null
+      loanTo: '', loanSince: null, buy: !!(pre && pre.buy), collections: S.tab === 'coll' && S.coll ? [S.coll] : [], runtime: pre ? pre.runtime || null : null, platform: pre && pre.platform ? pre.platform : ''
     };
     if (F.seasons && !F.episode) F.season = F.seasons[0].n;
     F.viewSeason = F.season;
@@ -1872,6 +1909,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     $('#f-title').value = src ? src.title : '';
     $('#f-year').value = src && src.year ? src.year : '';
     $('#f-creator').value = src ? src.creator || '' : '';
+    $('#f-platform').value = F.platform || ((F.type === 'jeu' && !it) ? (lsGet('wl.lastplat') || '') : '');
+    $('#plat-list').replaceChildren.apply($('#plat-list'), PLATS.concat((pre && pre.platforms) || []).filter(function (v, i, a) { return a.indexOf(v) === i; }).map(function (v) { return h('option', { value: v }); }));
     $('#f-synopsis').value = src ? src.synopsis || '' : '';
     $('#f-comment').value = it ? it.comment || '' : '';
     $('#f-cat-new').value = ''; $('#f-coll-new').value = '';
@@ -1911,6 +1950,10 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     else if (data.link && /^https:\/\/www\.themoviedb\.org\//.test(data.link)) body.append(h('a', { href: data.link, target: '_blank', rel: 'noopener noreferrer', text: 'Détails (JustWatch via TMDB)' }));
   }
   async function enrich(ref) {
+    if (ref.type === 'jeu' && MODE === 'site' && rawgKey() && /^rawg:/.test(ref.extId || '') && !$('#f-creator').value.trim()) {
+      try { var gd = await gameDetails({ extId: ref.extId, creator: '' }); if (F === ref && gd.creator && !$('#f-creator').value.trim()) $('#f-creator').value = gd.creator; } catch (e) {}
+      return;
+    }
     if (MODE !== 'site' || !tmKey() || !ref.tmdbId) return;
     var needs = (ref.type === 'serie' && !ref.seasons) || !$('#f-creator').value.trim() || !ref.runtime;
     if (!needs) return;
@@ -1942,19 +1985,23 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     var L = stLabels(F.type);
     $$('#s-status button').forEach(function (b) { b.textContent = L[b.dataset.status]; });
     $('#b-encours').hidden = F.type === 'film';
-    $('#tracker').hidden = F.type === 'film';
+    $('#tracker').hidden = F.type === 'film' || F.type === 'jeu';
+    $('#sheet').dataset.ftype = F.type;
+    $('#f-platx').hidden = F.type !== 'jeu';
     $('#lbl-creator').textContent = creatorLabel(F.type);
     $$('#rate button').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.r) <= F.rating)); });
     $('#btn-delete').hidden = !F.id;
     renderFormCats(); renderFormColls(); syncBookX();
     renderPosterPreview();
-    if (F.type !== 'film') renderTracker();
+    if (F.type !== 'film' && F.type !== 'jeu') renderTracker();
     syncCaps();
   }
   function syncCaps() {
     $('#btn-fill').hidden = !(MODE === 'app' && S.sample) || !!(F && F.type === 'livre');
     var canPoster = MODE === 'site' || !!S.assets;
     $('#poster-tools').hidden = !canPoster;
+    $('#btn-poster-find').hidden = !(MODE === 'site' && F && F.type === 'livre');
+    if (!F || F.type !== 'livre') $('#cover-pick').hidden = true;
     $('#poster-note').hidden = canPoster || S.assets === undefined;
   }
   var CGO = {};
@@ -2128,29 +2175,41 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
           posterId = r.id; posterUrl = null;
         }
       }
-      var now = Date.now(), isSerie = F.type === 'serie';
+      var now = Date.now(), isSerie = F.type === 'serie', savedId = F.id || newId();
       await put({
-        id: F.id || newId(), title: title, type: F.type, status: F.status,
+        id: savedId, title: title, type: F.type, status: F.status,
         year: toInt($('#f-year').value), creator: $('#f-creator').value.trim(),
         synopsis: $('#f-synopsis').value.trim(), categories: F.cats.slice(),
         season: isSerie ? F.season : null, episode: isSerie ? F.episode : null, seasons: isSerie ? F.seasons : null,
         page: F.type === 'livre' ? F.page || 0 : null, pages: F.type === 'livre' ? F.pages || null : null,
         extId: F.extId || null, publisher: F.publisher || '', isbn: F.isbn || '',
-        loanTo: F.type === 'livre' ? (F.loanTo || '').trim() : '', loanSince: F.type === 'livre' && (F.loanTo || '').trim() ? (F.loanSince || now) : null, buy: F.type === 'livre' && !!F.buy,
+        loanTo: isOwn(F.type) ? (F.loanTo || '').trim() : '', loanSince: isOwn(F.type) && (F.loanTo || '').trim() ? (F.loanSince || now) : null, buy: isOwn(F.type) && !!F.buy,
+        platform: F.type === 'jeu' ? $('#f-platform').value.trim().slice(0, 60) : '',
         collections: F.collections.slice(), runtime: F.runtime || null,
         rating: F.rating || 0, comment: $('#f-comment').value.trim(),
         posterId: posterId || null, posterUrl: posterUrl || null, tmdbId: F.tmdbId || null, example: F.example || false,
         createdAt: F.createdAt || now, updatedAt: now, seenAt: F.status === 'vu' ? (F.seenAt || now) : null
       });
+      if (F && F.type === 'jeu' && $('#f-platform').value.trim()) lsSet('wl.lastplat', $('#f-platform').value.trim().slice(0, 60));
       if (S.assets) toDelete.forEach(function (id) { S.assets.delete(id).catch(function () {}); });
+      var wasBook = F.type === 'livre';
       closeSheet();
       toast('Enregistré');
+      if (MODE === 'site' && wasBook && !posterId && !posterUrl) autoCover(savedId);
     } catch (e) {
       if (uploaded && S.assets) S.assets.delete(uploaded).catch(function () {});
       var code = e && e.code;
       err.textContent = code === 'too_large' || code === 'quota_or_state' ? 'Image refusée (trop lourde ou stockage plein). Choisissez-en une autre.' : 'Enregistrement impossible. Réessayez.';
       err.hidden = false;
     } finally { btn.disabled = false; btn.textContent = 'Enregistrer'; }
+  }
+  async function autoCover(id) {
+    var it = S.items.find(function (x) { return x.id === id; });
+    if (!it || it.posterUrl || it.posterId) return;
+    var u = null; try { u = await findCover(it); } catch (e) {}
+    var cur = S.items.find(function (x) { return x.id === id; });
+    if (!u || !cur || cur.posterUrl || cur.posterId) return;
+    try { await put(Object.assign({}, cur, { posterUrl: u, updatedAt: Date.now() })); toast('Couverture trouvée'); } catch (e) {}
   }
   var delTimer = null;
   function resetDeleteBtn() { clearTimeout(delTimer); var b = $('#btn-delete'); b.textContent = 'Supprimer'; b.dataset.armed = ''; }
@@ -2194,7 +2253,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     var now = Date.now(), n = function (v) { var k = Number(v); return isFinite(k) && k > 0 ? k : null; };
     return {
       id: (String(x.id || '').replace(/[^A-Za-z0-9_.~:@+-]/g, '_').slice(0, 60)) || newId(),
-      title: x.title.trim().slice(0, 160), type: x.type === 'serie' ? 'serie' : x.type === 'livre' ? 'livre' : 'film',
+      title: x.title.trim().slice(0, 160), type: x.type === 'serie' ? 'serie' : x.type === 'livre' ? 'livre' : x.type === 'jeu' ? 'jeu' : 'film',
       status: ['a_voir', 'en_cours', 'vu'].indexOf(x.status) >= 0 ? x.status : 'a_voir', year: toInt(x.year),
       creator: str(x.creator, 160), synopsis: str(x.synopsis, 1200),
       categories: Array.isArray(x.categories) ? x.categories.map(function (c) { return str(c, 40); }).filter(Boolean).slice(0, 12) : [],
@@ -2202,7 +2261,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       seasons: validSeasons(x.seasons),
       page: x.type === 'livre' ? Math.max(0, parseInt(x.page, 10) || 0) : null, pages: x.type === 'livre' ? n(x.pages) : null,
       extId: str(x.extId, 60) || null, publisher: str(x.publisher, 80), isbn: str(x.isbn, 20), rating: Math.min(5, Math.max(0, parseInt(x.rating, 10) || 0)), comment: str(x.comment, 4000),
-      loanTo: x.type === 'livre' ? str(x.loanTo, 80) : '', loanSince: x.type === 'livre' && str(x.loanTo, 80) ? n(x.loanSince) : null, buy: x.type === 'livre' && !!x.buy,
+      loanTo: isOwn(x.type) ? str(x.loanTo, 80) : '', loanSince: isOwn(x.type) && str(x.loanTo, 80) ? n(x.loanSince) : null, buy: isOwn(x.type) && !!x.buy, platform: x.type === 'jeu' ? str(x.platform, 60) : '',
       collections: Array.isArray(x.collections) ? x.collections.map(function (c) { return str(c, 40); }).filter(Boolean).slice(0, 20) : [], runtime: n(x.runtime),
       posterId: null, posterUrl: safePoster(x.posterUrl), tmdbId: n(x.tmdbId), example: !!x.example,
       createdAt: n(x.createdAt) || now, updatedAt: n(x.updatedAt) || now, seenAt: n(x.seenAt)
@@ -2214,7 +2273,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     $$('#s-theme button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.theme === th)); });
     var dk = lsGet('wl.dock') || 'on';
     $$('#s-dock button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dock === dk)); });
-    $('#set-tmdb').hidden = MODE !== 'site';
+    $('#set-tmdb').hidden = MODE !== 'site'; $('#set-rawg').hidden = MODE !== 'site';
     $('#f-key').value = tmKey();
     var canDl = MODE === 'site';
     $('#x-btns').hidden = !canDl; $('#x-scope-row').hidden = !canDl;
@@ -2349,15 +2408,15 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     document.body.append(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
-  var XH = ['Type', 'Titre', 'Auteur / Réalisateur', 'Année', 'Statut', 'Catégories', 'Note (sur 5)', 'Commentaire', 'Résumé', 'Saison', 'Épisode', 'Page actuelle', 'Pages', 'ISBN', 'Éditeur', 'Ajouté le', 'Terminé le', 'Prêté à', 'Prêté depuis', 'À acheter', 'Collections'];
-  var XW = [10, 34, 26, 8, 12, 28, 12, 50, 60, 8, 9, 12, 8, 16, 20, 12, 12, 18, 12, 10, 28];
+  var XH = ['Type', 'Titre', 'Auteur / Réalisateur', 'Année', 'Statut', 'Catégories', 'Note (sur 5)', 'Commentaire', 'Résumé', 'Saison', 'Épisode', 'Page actuelle', 'Pages', 'ISBN', 'Éditeur', 'Ajouté le', 'Terminé le', 'Prêté à', 'Prêté depuis', 'Envie (pas encore à moi)', 'Collections', 'Plateforme'];
+  var XW = [10, 34, 26, 8, 12, 28, 12, 50, 60, 8, 9, 12, 8, 16, 20, 12, 12, 18, 12, 10, 28, 18];
   function exportRows(scope) {
     return S.items.filter(function (i) { return scope === 'all' || i.type === scope; }).sort(function (a, b) { return a.type.localeCompare(b.type) || a.title.localeCompare(b.title, 'fr'); }).map(function (i) {
       var L = stLabels(i.type);
       return [typeName(i.type), i.title, i.creator || '', i.year || '', L[i.status] || '', (i.categories || []).join(', '), i.rating || '', i.comment || '', i.synopsis || '',
         i.type === 'serie' ? i.season || '' : '', i.type === 'serie' ? i.episode || '' : '', i.type === 'livre' ? i.page || '' : '', i.type === 'livre' ? i.pages || '' : '', i.isbn || '', i.publisher || '',
         i.createdAt ? new Date(i.createdAt).toISOString().slice(0, 10) : '', i.status === 'vu' && i.seenAt ? new Date(i.seenAt).toISOString().slice(0, 10) : '',
-        i.loanTo || '', i.loanTo && i.loanSince ? new Date(i.loanSince).toISOString().slice(0, 10) : '', i.buy ? 'Oui' : '', (i.collections || []).join(', ')];
+        i.loanTo || '', i.loanTo && i.loanSince ? new Date(i.loanSince).toISOString().slice(0, 10) : '', i.buy ? 'Oui' : '', (i.collections || []).join(', '), i.platform || ''];
     });
   }
   function exportAs(kind) {
@@ -2386,7 +2445,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     ['comment', 'Mon commentaire', /comment|avis|critique|review|remarque/],
     ['synopsis', 'Résumé', /resume|synopsis|description|summary|quatrieme/],
     ['loanTo', 'Prêté à', /\bprete|emprunt|loan|\blent\b/],
-    ['buy', 'À acheter', /acheter|wishlist|buy/],
+    ['buy', 'Envie (pas encore à moi)', /acheter|wishlist|buy|envie/],
+    ['platform', 'Plateforme', /plateforme|platform|console/],
     ['collections', 'Collections', /collection|^listes?$/],
     ['publisher', 'Éditeur', /editeur|publisher|maison/],
     ['type', 'Type (livre / film / série)', /^type$|^support$|^media$/],
@@ -2409,7 +2469,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     if (/^(lu|lus|vu|vus|oui|yes|x|1|true|ok|fini|termine)$/.test(t) || /termin|fini|finished|^read|complet|deja (lu|vu)|^lu |^vu /.test(t)) return 'vu';
     return null;
   }
-  function typeFrom(v) { var t = norm(v); if (/livre|book|roman|bd\b|manga/.test(t)) return 'livre'; if (/serie|series|tv/.test(t)) return 'serie'; if (/film|movie|cinema/.test(t)) return 'film'; return null; }
+  function typeFrom(v) { var t = norm(v); if (/jeu|game|videogame|console/.test(t)) return 'jeu'; if (/livre|book|roman|bd\b|manga/.test(t)) return 'livre'; if (/serie|series|tv/.test(t)) return 'serie'; if (/film|movie|cinema/.test(t)) return 'film'; return null; }
   function yearFrom(v) {
     var t = String(v == null ? '' : v).trim(); if (!t) return null;
     var m = /(1[5-9]\d\d|20\d\d)/.exec(t); if (m) return toInt(m[1]);
@@ -2440,7 +2500,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       if (IMP.deftype === 'col') type = typeFrom(get(r, 'type')) || 'livre';
       var st = stFrom(get(r, 'status')) || IMP.defstatus;
       if (type !== 'livre' && st === 'vu' && false) st = 'vu';
-      var isbn = get(r, 'isbn').replace(/[^0-9Xx]/g, '').slice(0, 13);
+      var isbn = cleanIsbn(get(r, 'isbn'));
       var pages = parseInt(get(r, 'pages'), 10) || null, page = parseInt(get(r, 'page'), 10) || 0;
       if (type === 'livre' && st === 'vu' && pages) page = pages;
       if (type === 'livre' && st === 'a_voir' && page > 0) st = 'en_cours';
@@ -2456,7 +2516,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       if (IMP.skipdup && (have[k] || (isbn && have['i' + isbn]))) { dup++; return; }
       have[k] = 1; if (isbn) have['i' + isbn] = 1;
       item.seenAt = item.status === 'vu' ? (dateFrom(get(r, 'doneDate')) || Date.now()) : null;
-      item.loanTo = get(r, 'loanTo'); item.buy = /^(oui|yes|x|1|true)$/.test(norm(get(r, 'buy')));
+      item.platform = type === 'jeu' ? get(r, 'platform') : ''; item.loanTo = get(r, 'loanTo'); item.buy = /^(oui|yes|x|1|true)$/.test(norm(get(r, 'buy')));
       item.collections = get(r, 'collections').split(/[,;|]/).map(function (c) { return c.trim(); }).filter(Boolean);
       out.push(item);
     });
@@ -2473,7 +2533,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     });
     var plan = importPlan(), sample = plan.items.slice(0, 3).map(function (i) { return '« ' + i.title + ' »'; }).join(', ');
     var dt = h('select', { id: 'imp-type', 'aria-label': 'Type des lignes', onchange: function (e) { IMP.deftype = e.target.value; renderImportPanel(); } },
-      [['livre', 'Des livres'], ['film', 'Des films'], ['serie', 'Des séries'], ['col', 'Selon la colonne « Type »']].map(function (o) { return h('option', { value: o[0], selected: IMP.deftype === o[0] }, o[1]); }));
+      [['livre', 'Des livres'], ['film', 'Des films'], ['serie', 'Des séries'], ['jeu', 'Des jeux vidéo'], ['col', 'Selon la colonne « Type »']].map(function (o) { return h('option', { value: o[0], selected: IMP.deftype === o[0] }, o[1]); }));
     var ds = h('select', { id: 'imp-status', 'aria-label': 'Statut par défaut', onchange: function (e) { IMP.defstatus = e.target.value; renderImportPanel(); } },
       [['a_voir', 'À lire / à voir'], ['vu', 'Déjà lu / vu']].map(function (o) { return h('option', { value: o[0], selected: IMP.defstatus === o[0] }, o[1]); }));
     var chk = h('input', { type: 'checkbox', id: 'imp-dup', checked: IMP.skipdup, onchange: function (e) { IMP.skipdup = e.target.checked; renderImportPanel(); } });
@@ -2499,36 +2559,121 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       if (MODE === 'site' && missingCovers().length) setTimeout(runCovers, 400);
     } catch (e) { saveError(e); }
   }
+  // ---------- Jeux vidéo (RAWG) ----------
+  var PLATS = ['PC', 'PlayStation 5', 'PlayStation 4', 'Xbox Series X|S', 'Xbox One', 'Nintendo Switch', 'Nintendo Switch 2', 'Steam Deck', 'iOS', 'Android', 'PlayStation 3', 'Xbox 360', 'Wii U', 'Nintendo 3DS', 'PS Vita', 'PSP'];
+  var JCATS = ['Action', 'Aventure', 'RPG', 'Stratégie', 'Tir', 'Simulation', 'Sport', 'Course', 'Combat', 'Plateforme', 'Réflexion', 'Horreur', 'Survie', 'Monde ouvert', 'Coopération', 'Multijoueur', 'Indépendant', 'Gestion', 'Guerre', 'Seconde Guerre mondiale', 'Jeux de société', 'Famille', 'Rétro'];
+  var JGEN = { 'Action': 'Action', 'Adventure': 'Aventure', 'RPG': 'RPG', 'Strategy': 'Stratégie', 'Shooter': 'Tir', 'Puzzle': 'Réflexion', 'Racing': 'Course', 'Sports': 'Sport', 'Simulation': 'Simulation', 'Platformer': 'Plateforme', 'Fighting': 'Combat', 'Family': 'Famille', 'Indie': 'Indépendant', 'Massively Multiplayer': 'Multijoueur', 'Board Games': 'Jeux de société', 'Card': 'Jeux de société', 'Arcade': 'Rétro', 'Educational': 'Famille', 'Casual': 'Famille' };
+  function rawgKey() { return MODE === 'site' ? (lsGet('wl.rawg') || '') : ''; }
+  async function rawgGet(path, params) {
+    var key = rawgKey(); if (!key) throw { code: 'no_key' };
+    var qs = Object.keys(params || {}).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+    var ctl = new AbortController(), tmo = setTimeout(function () { ctl.abort(); }, 12000), res;
+    try { res = await fetch('https://api.rawg.io/api' + path + '?key=' + encodeURIComponent(key) + (qs ? '&' + qs : ''), { signal: ctl.signal }); }
+    catch (e) { throw { code: 'network' }; } finally { clearTimeout(tmo); }
+    if (res.status === 401 || res.status === 403) throw { code: 'bad_key' };
+    if (!res.ok) throw { code: 'http' };
+    return res.json();
+  }
+  function gameCrop(u) { return typeof u === 'string' ? u.replace('/media/games/', '/media/crop/600/400/games/') : u; }
+  async function gameSearch(q) {
+    var d = await rawgGet('/games', { search: q, page_size: 12, search_precise: 'true' });
+    return (d.results || []).map(function (g) {
+      var cats = []; (g.genres || []).forEach(function (x) { var c = JGEN[x.name]; if (c && cats.indexOf(c) < 0) cats.push(c); });
+      return { title: str(g.name, 160), type: 'jeu', year: toInt(String(g.released || '').slice(0, 4)), creator: '', synopsis: '', genres: cats.slice(0, 3),
+        posterUrl: safePoster(gameCrop(g.background_image)), extId: 'rawg:' + g.id, platforms: (g.platforms || []).map(function (p) { return p.platform && p.platform.name; }).filter(Boolean).slice(0, 12) };
+    }).filter(function (r) { return r.title; });
+  }
+  async function gameDetails(r) {
+    var id = String(r.extId || '').replace('rawg:', ''); if (!/^\d+$/.test(id)) return r;
+    var d = await rawgGet('/games/' + id);
+    r.creator = (d.developers || []).map(function (x) { return x.name; }).slice(0, 2).join(', ');
+    return r;
+  }
+  async function saveRawgKey() {
+    var v = $('#f-rawg').value.trim(), nt = $('#rawg-note');
+    if (!v) { nt.textContent = 'Colle d’abord une clé.'; nt.hidden = false; return; }
+    lsSet('wl.rawg', v);
+    try { await rawgGet('/genres'); nt.textContent = 'Clé enregistrée. La recherche de jeux est active.'; }
+    catch (e) { if (e && e.code === 'bad_key') { try { localStorage.removeItem('wl.rawg'); } catch (x) {} nt.textContent = 'Cette clé est refusée par RAWG. Vérifie qu’elle est complète.'; } else nt.textContent = 'Clé enregistrée, mais RAWG est injoignable pour l’instant.'; }
+    nt.hidden = false; $('#f-rawg').value = '';
+  }
+
   // ---------- Couvertures manquantes (livres) ----------
   var CV = { run: false, stop: false };
   function missingCovers() { return S.items.filter(function (i) { return i.type === 'livre' && !i.posterId && !safePoster(i.posterUrl); }); }
   function words(t) { return norm(t).split(/[^a-z0-9]+/).filter(function (w) { return w.length > 2; }); }
-  function titleOk(want, got) {
-    var a = words(want), b = ' ' + words(got).join(' ') + ' ';
-    if (!a.length) return false;
-    var hit = a.filter(function (w) { return b.indexOf(' ' + w + ' ') >= 0 || b.indexOf(w) >= 0; }).length;
-    return hit / a.length >= 0.6;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function cleanIsbn(v) {
+    var t = String(v == null ? '' : v).trim().replace(',', '.');
+    if (/^\d+(\.\d+)?e\+?\d+$/i.test(t)) { try { t = Number(t).toFixed(0); } catch (e) {} }
+    t = t.replace(/\.0+$/, '');
+    var d = t.replace(/[^0-9Xx]/g, '').toUpperCase();
+    if (d.length === 9 && /^\d+$/.test(d)) d = '0' + d;
+    return /^(\d{13}|\d{9}[\dX])$/.test(d) ? d : '';
   }
-  function probeImg(url) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im.naturalWidth > 50); }; im.onerror = function () { ok(false); }; im.src = url; }); }
-  async function findCover(it) {
-    var dig = String(it.isbn || '').replace(/[^0-9Xx]/g, ''), hasIsbn = /^(\d{13}|\d{9}[\dXx])$/.test(dig);
-    var author = String(it.creator || '').split(/[,;&]| et /)[0].trim();
-    var qs = [];
-    if (hasIsbn) qs.push({ q: 'isbn:' + dig, strict: false });
-    qs.push({ q: 'intitle:' + it.title + (author ? ' inauthor:' + author : ''), strict: true });
-    for (var k = 0; k < qs.length; k++) {
-      try {
-        var d = await getJson('https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=6&q=' + encodeURIComponent(qs[k].q));
-        var rs = (d.items || []).map(fromGoogle).filter(Boolean);
-        for (var m = 0; m < rs.length; m++) if (rs[m].posterUrl && (!qs[k].strict || titleOk(it.title, rs[m].title))) return safePoster(rs[m].posterUrl);
-      } catch (e) { if (e && e.code === 'http') { CV.limited = true; } }
+  function isbn13to10(i) { if (!/^978\d{10}$/.test(i)) return ''; var b = i.slice(3, 12), sum = 0, k; for (k = 0; k < 9; k++) sum += (10 - k) * Number(b[k]); var c = (11 - sum % 11) % 11; return b + (c === 10 ? 'X' : String(c)); }
+  function isbn10to13(i) { var b = '978' + i.slice(0, 9), sum = 0, k; for (k = 0; k < 12; k++) sum += Number(b[k]) * (k % 2 ? 3 : 1); return b + String((10 - sum % 10) % 10); }
+  function isbnPair(raw) { var d = cleanIsbn(raw); if (!d) return []; return d.length === 13 ? [d, isbn13to10(d)].filter(Boolean) : [isbn10to13(d), d]; }
+  function mainTitle(t) {
+    t = String(t || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ');
+    var cut = t.split(/\s[:–—-]\s|:\s/)[0]; if (words(cut).length) t = cut;
+    t = t.replace(/\b(tome|vol\.?|volume|t\.)\s*\d+\b/ig, ' ').replace(/\s+/g, ' ').trim();
+    return t;
+  }
+  function lastName(a) {
+    a = String(a || '').split(/;|&| et | and /)[0].trim(); if (!a) return '';
+    if (a.indexOf(',') >= 0) return a.split(',')[0].trim();
+    var w = a.split(/\s+/); return w[w.length - 1];
+  }
+  function matchScore(wantTitle, wantAuthor, candTitle, candAuthors) {
+    var a = words(mainTitle(wantTitle)), b = ' ' + words(candTitle).join(' ') + ' ';
+    if (!a.length) return 0;
+    var hit = a.filter(function (w) { return b.indexOf(' ' + w + ' ') >= 0; }).length, f = hit / a.length;
+    var authOk = !wantAuthor || !candAuthors || norm(candAuthors).indexOf(norm(wantAuthor)) >= 0;
+    if (f === 1 && (a.length > 1 || authOk)) return 2 + (authOk ? 1 : 0);
+    return f >= 0.6 && authOk && wantAuthor ? 1 + f : 0;
+  }
+  function probeImg(url, minW) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im.naturalWidth >= (minW || 60) && im.naturalHeight >= 80); }; im.onerror = function () { ok(false); }; im.src = url; }); }
+  async function gbGet(q, max) {
+    var url = 'https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=' + (max || 10) + '&q=' + encodeURIComponent(q);
+    for (var t = 0; t < 4; t++) {
+      try { return await getJson(url); }
+      catch (e) {
+        if (e && (e.status === 429 || e.status === 403)) { CV.limited = true; await sleep(3500 * Math.pow(2, t)); continue; }
+        throw e;
+      }
     }
-    if (hasIsbn) { var u = 'https://covers.openlibrary.org/b/isbn/' + dig + '-M.jpg?default=false'; if (await probeImg(u)) return u; }
-    try {
-      var o = await getJson('https://openlibrary.org/search.json?limit=6&fields=title,author_name,cover_i&title=' + encodeURIComponent(it.title) + (author ? '&author=' + encodeURIComponent(author) : ''));
-      var hit = (o.docs || []).find(function (x) { return x.cover_i && titleOk(it.title, x.title); });
-      if (hit) return 'https://covers.openlibrary.org/b/id/' + hit.cover_i + '-M.jpg';
-    } catch (e) {}
+    CV.blocked = true; throw { code: 'http', status: 429 };
+  }
+  async function findCover(it) {
+    var ids = isbnPair(it.isbn), au = lastName(it.creator), mt = mainTitle(it.title), best, d, rs, m;
+    function pick(list, needAuthor) {
+      var bs = 0, bu = null;
+      list.forEach(function (r) { if (!r || !r.posterUrl) return; var sc = matchScore(it.title, au, r.title, r.creator); if (sc > bs) { bs = sc; bu = r.posterUrl; } });
+      return bu ? safePoster(bu) : null;
+    }
+    if (ids.length) {
+      for (var k = 0; k < ids.length; k++) {
+        try { d = await gbGet('isbn:' + ids[k], 5); rs = (d.items || []).map(fromGoogle).filter(Boolean); for (m = 0; m < rs.length; m++) if (rs[m].posterUrl) return safePoster(rs[m].posterUrl); }
+        catch (e) { if (CV.blocked) throw e; }
+      }
+      for (k = 0; k < ids.length; k++) { var u = 'https://covers.openlibrary.org/b/isbn/' + ids[k] + '-M.jpg?default=false'; if (await probeImg(u)) return u; }
+    }
+    if (mt) {
+      var qs = ['intitle:"' + mt + '"' + (au ? ' inauthor:"' + au + '"' : ''), mt + (au ? ' ' + au : ''), 'intitle:"' + mt + '"'];
+      for (var q = 0; q < qs.length; q++) {
+        try { d = await gbGet(qs[q], 10); rs = (d.items || []).map(fromGoogle).filter(Boolean); best = pick(rs); if (best) return best; }
+        catch (e) { if (CV.blocked) throw e; }
+      }
+      var olq = ['title=' + encodeURIComponent(mt) + (au ? '&author=' + encodeURIComponent(au) : ''), 'q=' + encodeURIComponent(mt + (au ? ' ' + au : ''))];
+      for (q = 0; q < olq.length; q++) {
+        try {
+          var o = await getJson('https://openlibrary.org/search.json?limit=10&fields=title,author_name,cover_i&' + olq[q]);
+          var cands = (o.docs || []).filter(function (x) { return x.cover_i; }).map(function (x) { return { title: x.title, creator: (x.author_name || []).join(', '), posterUrl: 'https://covers.openlibrary.org/b/id/' + x.cover_i + '-M.jpg' }; });
+          best = pick(cands); if (best) return best;
+        } catch (e) {}
+      }
+    }
     return null;
   }
   function paintCoverCard() {
@@ -2542,22 +2687,24 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   async function runCovers() {
     if (CV.run || MODE !== 'site') return;
     var list = missingCovers(); if (!list.length) { paintCoverCard(); return; }
-    CV.run = true; CV.stop = false; CV.limited = false;
+    CV.run = true; CV.stop = false; CV.limited = false; CV.blocked = false;
     $('#btn-covers').hidden = true; $('#btn-covers-stop').hidden = false;
     var found = 0, done = 0;
     for (var i = 0; i < list.length && !CV.stop; i++) {
       note('#cv-note', 'Recherche… ' + (i + 1) + ' / ' + list.length + ' · ' + found + ' trouvée(s)');
-      var u = null; try { u = await findCover(list[i]); } catch (e) {}
+      var u = null; try { u = await findCover(list[i]); } catch (e) { if (CV.blocked) { CV.stop = true; break; } }
       done++;
       if (u) { list[i].posterUrl = u; list[i].updatedAt = Date.now(); found++; if (found % 8 === 0) { persistSite(); render(); } }
-      await new Promise(function (r) { setTimeout(r, 320); });
+      await sleep(CV.limited ? 900 : 450);
     }
     persistSite(); CV.run = false;
     $('#btn-covers').hidden = false; $('#btn-covers-stop').hidden = true;
     render();
     var left = missingCovers().length;
-    note('#cv-note', found + ' couverture(s) ajoutée(s)' + (left ? ', ' + left + ' introuvable(s) (tu peux en choisir une à la main dans la fiche du livre).' : '.') + (CV.limited ? ' Google a limité les demandes : réessaie un peu plus tard pour le reste.' : ''));
+    note('#cv-note', found + ' couverture(s) ajoutée(s)' + (left ? ', ' + left + ' introuvable(s) (tu peux en choisir une à la main dans la fiche du livre).' : '.') + (CV.blocked ? ' Google a limité les demandes : relance dans quelques minutes, il continuera avec les livres restants.' : (left ? ' Tu peux relancer la recherche pour retenter.' : '')));
   }
+  $('#btn-rawg-save').addEventListener('click', saveRawgKey);
+  $('#btn-rawg-clear').addEventListener('click', function () { try { localStorage.removeItem('wl.rawg'); } catch (e) {} $('#rawg-note').textContent = 'Clé retirée.'; $('#rawg-note').hidden = false; });
   $('#btn-covers').addEventListener('click', runCovers);
   $('#btn-covers-stop').addEventListener('click', function () { CV.stop = true; });
 
@@ -2613,8 +2760,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function daysSince(ts) { return Math.max(0, Math.floor((Date.now() - ts) / 864e5)); }
   function sinceText(ts) { var d = daysSince(ts); return d === 0 ? 'depuis aujourd’hui' : d === 1 ? 'depuis hier' : d < 60 ? 'depuis ' + d + ' jours' : 'depuis ' + Math.round(d / 30) + ' mois'; }
   function syncBookX() {
-    var box = $('#f-bookx'); box.hidden = F.type !== 'livre';
-    if (F.type !== 'livre') return;
+    var box = $('#f-bookx'); box.hidden = !isOwn(F.type);
+    if (!isOwn(F.type)) return;
     $('#f-buy').checked = !!F.buy;
     $('#f-loan-to').value = F.loanTo || '';
     $('#f-loan-since').value = F.loanTo && F.loanSince ? ymd(F.loanSince) : '';
@@ -2851,10 +2998,10 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   $('#q').addEventListener('input', function (e) { S.q = e.target.value.trim(); render(); });
   // ---------- Ajout rapide ----------
   var A = { type: 'film', seq: 0, t: 0 };
-  var ADD_HINT = { film: 'Titre du film…', serie: 'Titre de la série…', livre: 'Titre, auteur ou ISBN…' };
+  var ADD_HINT = { film: 'Titre du film…', serie: 'Titre de la série…', livre: 'Titre, auteur ou ISBN…', jeu: 'Nom du jeu…' };
   function openAdd(type, dest) {
     lastFocus = document.activeElement;
-    A.dest = dest || (S.tab === 'list' && S.type === 'livre' ? S.sub : (A.dest || 'lib'));
+    A.dest = dest || (S.tab === 'list' && isOwn(S.type) ? S.sub : (A.dest || 'lib'));
     A.type = type || (S.tab === 'list' && S.type !== 'all' ? S.type : A.type || 'film');
     $('#addov').hidden = false; document.documentElement.style.overflow = 'hidden';
     $('#aq').value = '';
@@ -2866,14 +3013,14 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
   }
   function paintAdd() {
-    var L = { film: 'Film', serie: 'Série', livre: 'Livre' };
+    var L = { film: 'Film', serie: 'Série', livre: 'Livre', jeu: 'Jeu' };
     $$('#addtypes button').forEach(function (b) {
       if (!b.firstChild) { b.append(icon(TYPE_IC[b.dataset.t]), document.createTextNode(L[b.dataset.t])); }
       b.setAttribute('aria-pressed', String(b.dataset.t === A.type));
     });
     $('#aq').placeholder = ADD_HINT[A.type];
-    $('#adddest').hidden = A.type !== 'livre';
-    $$('#adddest button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.d === A.dest)); });
+    $('#adddest').hidden = !isOwn(A.type);
+    $$('#adddest button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.d === A.dest)); if (b.dataset.d === 'lib') b.textContent = A.type === 'jeu' ? 'Mes jeux' : 'Ma bibliothèque'; });
     var acts = $('#addacts'); acts.replaceChildren();
     if (A.type === 'livre' && MODE === 'site') acts.append(h('button', { class: 'btn primary', type: 'button', onclick: function () { scanStart(); } }, '📷 Scanner le code-barres'));
     acts.append(h('button', { class: 'btn', type: 'button', onclick: addManual }, '✍️ Saisir à la main'));
@@ -2881,25 +3028,30 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function addManual() {
     var t = A.type, q = $('#aq').value.trim();
     closeAdd(); openSheet(null);
-    if (F) { F.type = t; F.buy = t === 'livre' && A.dest === 'wish'; if (t === 'film' && F.status === 'en_cours') F.status = 'a_voir'; syncForm(); if (q && !/^[\d\s-]+$/.test(q)) $('#f-title').value = q; }
+    if (F) { F.type = t; F.buy = isOwn(t) && A.dest === 'wish'; if (t === 'film' && F.status === 'en_cours') F.status = 'a_voir'; syncForm(); if (q && !/^[\d\s-]+$/.test(q)) $('#f-title').value = q; }
   }
   async function addSearch(q) {
-    var box = $('#addres'), seq = ++A.seq, media = A.type === 'livre' ? 'book' : 'video';
+    var box = $('#addres'), seq = ++A.seq, media = A.type === 'livre' ? 'book' : A.type === 'jeu' ? 'game' : 'video';
     box.replaceChildren();
     if (q.length < 2) {
-      box.append(h('p', { class: 'addnote', text: A.type === 'livre' ? 'Tape un titre ou un auteur, scanne le code-barres, ou saisis le livre à la main.' : 'Tape le nom ' + (A.type === 'serie' ? 'de la série' : 'du film') + ' : l’affiche et les infos se remplissent toutes seules.' }));
+      box.append(h('p', { class: 'addnote', text: A.type === 'jeu' ? 'Tape le nom du jeu : l’image et les infos se remplissent toutes seules.' : A.type === 'livre' ? 'Tape un titre ou un auteur, scanne le code-barres, ou saisis le livre à la main.' : 'Tape le nom ' + (A.type === 'serie' ? 'de la série' : 'du film') + ' : l’affiche et les infos se remplissent toutes seules.' }));
       return;
     }
     if (MODE === 'site' && media === 'video' && !tmKey()) {
       box.append(h('p', { class: 'addnote', text: 'Pour chercher films et séries, il faut d’abord ta clé TMDB gratuite.' }), h('button', { class: 'btn', type: 'button', onclick: function () { closeAdd(); setTab('settings'); } }, 'Ouvrir les paramètres'));
       return;
     }
+    if (media === 'game' && MODE !== 'site') { box.append(h('p', { class: 'addnote', text: 'La recherche de jeux fonctionne sur ta page GitHub. Ici, tu peux saisir le jeu à la main.' })); return; }
+    if (media === 'game' && !rawgKey()) {
+      box.append(h('p', { class: 'addnote', text: 'Pour chercher des jeux, il faut d’abord ta clé RAWG gratuite (une seule fois).' }), h('button', { class: 'btn', type: 'button', onclick: function () { closeAdd(); setTab('settings'); } }, 'Ouvrir les paramètres'));
+      return;
+    }
     box.append(h('p', { class: 'addnote', text: 'Recherche…' }));
     var items = [];
     try {
       if (MODE === 'site') {
-        var g = media === 'book' ? await bookSearch('q', q) : await siteSearch('q', q);
-        items = g[0] ? g[0].items : [];
+        if (media === 'game') items = await gameSearch(q);
+        else { var g = media === 'book' ? await bookSearch('q', q) : await siteSearch('q', q); items = g[0] ? g[0].items : []; }
       } else {
         if (!S.sample) throw { code: 'error' };
         if (D.media !== media) { D.media = media; D.status = 'idle'; D.groups = []; }
@@ -2911,12 +3063,12 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     box.replaceChildren();
     if (!items.length) { box.append(h('p', { class: 'addnote', text: 'Aucun résultat. Essaie un autre titre, ou saisis-le à la main.' })); return; }
     items.slice(0, 12).forEach(function (r) {
-      var inl = inList(r), wishy = r.type === 'livre' && A.dest === 'wish', edit = function () { closeAdd(); openSheet(null, wishy ? Object.assign({}, r, { buy: true }) : r); };
+      var inl = inList(r), wishy = isOwn(r.type) && A.dest === 'wish', edit = function () { closeAdd(); openSheet(null, wishy ? Object.assign({}, r, { buy: true }) : r); };
       box.append(h('div', { class: 'arow' },
         h('button', { class: 'ap', type: 'button', 'aria-label': 'Voir ' + r.title, onclick: edit }, posterImg(safePoster(r.posterUrl), r.title)),
-        h('button', { class: 'at', type: 'button', onclick: edit }, h('b', { text: r.title }), h('span', { text: [r.type === 'livre' ? r.creator : null, r.year, (r.genres || []).slice(0, 2).join(', ')].filter(Boolean).join(' · ') })),
+        h('button', { class: 'at', type: 'button', onclick: edit }, h('b', { text: r.title }), h('span', { text: [r.type === 'livre' ? r.creator : null, r.type === 'jeu' ? (r.platforms || []).slice(0, 3).join(', ') : null, r.year, (r.genres || []).slice(0, 2).join(', ')].filter(Boolean).join(' · ') })),
         inl ? h('button', { class: 'btn small', type: 'button', disabled: true }, 'Dans ma liste')
-            : h('button', { class: 'btn small primary', type: 'button', onclick: async function (e) { var b = e.currentTarget; await quickAdd(r, b, wishy); if (b.disabled) b.textContent = 'Ajouté ✓'; } }, r.type === 'livre' ? (wishy ? '+ Envie' : '+ Biblio') : '+ À voir')));
+            : h('button', { class: 'btn small primary', type: 'button', onclick: async function (e) { var b = e.currentTarget; await quickAdd(r, b, wishy); if (b.disabled) b.textContent = 'Ajouté ✓'; } }, isOwn(r.type) ? (wishy ? '+ Envie' : (r.type === 'jeu' ? '+ Mes jeux' : '+ Biblio')) : '+ À voir')));
     });
   }
   $('#add-close').addEventListener('click', closeAdd);
@@ -3011,6 +3163,33 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   $$('#rate button').forEach(function (b) { b.addEventListener('click', function () { var r = Number(b.dataset.r); F.rating = F.rating === r ? 0 : r; syncForm(); }); });
   $('#btn-cat-add').addEventListener('click', addCustomCat);
   $('#f-cat-new').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCustomCat(); } });
+  async function findCandidates() {
+    var box = $('#cover-pick'); box.hidden = false; box.replaceChildren(h('p', { text: 'Recherche…' }));
+    var ref = F, title = $('#f-title').value.trim(), au = lastName($('#f-creator').value), ids = isbnPair(ref.isbn), out = [], seen = {};
+    function add(u) { u = safePoster(u); if (u && !seen[u]) { seen[u] = 1; out.push(u); } }
+    try {
+      for (var k = 0; k < ids.length; k++) { var u0 = 'https://covers.openlibrary.org/b/isbn/' + ids[k] + '-M.jpg?default=false'; if (await probeImg(u0)) add(u0); }
+      var qs = (ids.length ? ['isbn:' + ids[0]] : []).concat(title ? [mainTitle(title) + (au ? ' ' + au : ''), 'intitle:"' + mainTitle(title) + '"'] : []);
+      for (var q = 0; q < qs.length && out.length < 12; q++) {
+        try { var d = await gbGet(qs[q], 12); (d.items || []).map(fromGoogle).filter(Boolean).forEach(function (r) { if (r.posterUrl) add(r.posterUrl); }); } catch (e) {}
+      }
+      if (title && out.length < 12) {
+        try { var o = await getJson('https://openlibrary.org/search.json?limit=12&fields=cover_i&q=' + encodeURIComponent(mainTitle(title) + (au ? ' ' + au : ''))); (o.docs || []).forEach(function (x) { if (x.cover_i) add('https://covers.openlibrary.org/b/id/' + x.cover_i + '-M.jpg'); }); } catch (e) {}
+      }
+    } catch (e) {}
+    if (F !== ref) return;
+    box.replaceChildren();
+    if (!out.length) { box.append(h('p', { text: 'Aucune couverture trouvée. Tu peux ajouter une photo avec « Choisir une image ».' })); return; }
+    out.slice(0, 12).forEach(function (u) {
+      box.append(h('button', { type: 'button', 'aria-label': 'Utiliser cette couverture', onclick: function () {
+        if (!F) return;
+        if (F.pending) { URL.revokeObjectURL(F.pending.url); F.pending = null; }
+        if (F.posterId) { F.toDelete.push(F.posterId); F.posterId = null; }
+        F.posterUrl = u; box.hidden = true; renderPosterPreview();
+      } }, h('img', { src: u, alt: '', loading: 'lazy' })));
+    });
+  }
+  $('#btn-poster-find').addEventListener('click', findCandidates);
   $('#btn-poster-pick').addEventListener('click', function () { $('#poster-file').click(); });
   $('#poster-file').addEventListener('change', async function (e) {
     var file = e.target.files && e.target.files[0];
@@ -3056,7 +3235,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   $$('#s-theme button').forEach(function (b) { b.addEventListener('click', function () { lsSet('wl.theme', b.dataset.theme); applyTheme(b.dataset.theme); renderSettings(); }); });
   $$('#s-dock button').forEach(function (b) { b.addEventListener('click', function () { lsSet('wl.dock', b.dataset.dock); applyDock(b.dataset.dock); renderSettings(); }); });
   $('#btn-home').addEventListener('click', function () { go('all'); });
-  $$('#subtabs button').forEach(function (b) { b.addEventListener('click', function () { S.sub = b.dataset.sub; lsSet('wl.sub', S.sub); S.cat = null; S.status = 'all'; S.flag = null; render(); }); });
+  $$('#subtabs button').forEach(function (b) { b.addEventListener('click', function () { S.sub = b.dataset.sub; lsSet('wl.subs', JSON.stringify(S.subs)); S.cat = null; S.status = 'all'; S.flag = null; render(); }); });
   $$('#adddest button').forEach(function (b) { b.addEventListener('click', function () { A.dest = b.dataset.d; paintAdd(); addSearch($('#aq').value.trim()); }); });
   $$('#s-bview button').forEach(function (b) { b.addEventListener('click', function () { S.bview = b.dataset.v; lsSet('wl.bview', S.bview); render(); }); });
   $('#btn-x-xlsx').addEventListener('click', function () { exportAs('xlsx'); });
