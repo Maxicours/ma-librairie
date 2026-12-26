@@ -6,8 +6,8 @@
 <title>My Library</title>
 <meta name="theme-color" content="#f5f5f7">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My Library">
@@ -230,6 +230,23 @@ h2.sec { margin: 0; font: 700 21px/1.2 var(--font); letter-spacing: -.02em; }
 .credit { margin: 40px 0 0; font-size: 12px; color: var(--muted); max-width: 640px; }
 
 
+
+/* Bibliothèque / envies */
+.subtabs { display: flex; gap: 6px; margin: 14px 0 4px; padding: 4px; border-radius: 16px; background: var(--surface-2); max-width: 460px; }
+.subtabs[hidden] { display: none; }
+.subtabs button { flex: 1; border: 0; border-radius: 12px; padding: 11px 10px; background: transparent; color: var(--muted); font: 700 14px var(--font); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.subtabs button i { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(120, 110, 160, .18); }
+.subtabs button[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 2px 10px rgba(40, 30, 90, .16); }
+.dbtns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.adddest { display: flex; width: 100%; margin: 0 0 12px; }
+.adddest[hidden] { display: none; }
+.adddest button { flex: 1; padding: 9px 8px; }
+/* Catégories groupées */
+#chips-form.grouped { display: flex; flex-direction: column; gap: 6px; }
+.cgroup .pills { margin-top: 6px; }
+.cg-h { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; border-radius: 12px; padding: 8px 10px; background: var(--surface-2); color: var(--fg); font: 700 13.5px var(--font); cursor: pointer; text-align: left; }
+.cg-h i { margin-left: auto; font-style: normal; background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 11.5px; }
+.cg-ch { width: 14px; color: var(--muted); }
 
 /* Où regarder */
 .watch { display: flex; flex-direction: column; gap: 8px; }
@@ -473,19 +490,20 @@ textarea.auto { resize: none; overflow: hidden; }
 /* Étagère de livres */
 .bookcase { background: var(--wall); border-radius: 18px; padding: 18px 14px 0; overflow: hidden; box-shadow: inset 0 3px 12px rgba(0, 0, 0, .16), 0 0 0 1px var(--line); --k: 1; }
 @media (max-width: 560px) { .bookcase { --k: .8; padding: 14px 8px 0; } }
-.bk-books { display: flex; align-items: flex-end; gap: 3px; padding: 0 6px; min-height: calc(196px * var(--k)); }
+.bk-books { display: flex; align-items: flex-end; gap: 10px; padding: 0 4px; }
+.cbook { flex: none; position: relative; width: var(--cw); aspect-ratio: 2 / 3; border: 0; padding: 0; margin-bottom: 1px; border-radius: 3px 7px 7px 3px; overflow: hidden; background: var(--surface-2); cursor: pointer; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 3px 5px 11px rgba(30, 20, 60, .3); transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+.cbook::before { content: ""; position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: 7%; background: linear-gradient(90deg, rgba(0, 0, 0, .3), rgba(255, 255, 255, .22) 55%, transparent); pointer-events: none; }
+.cbook img, .cbook .cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cbook .cover { padding: 12px 8px 8px 12px; font-size: clamp(11px, 3.2vw, 15px); color: var(--ink-p, #1d1b2b); }
+@media (hover: hover) { .cbook:hover { transform: translateY(-7px); } }
+.cbook .rib { position: absolute; z-index: 3; top: -2px; right: 12%; width: 13px; height: 28px; background: #ff7d8d; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
+.cbook .ok { position: absolute; z-index: 3; right: 6px; bottom: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .94); color: #2f9e6b; font: 800 13px/1 var(--font); box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+.cbook .tag { position: absolute; z-index: 3; left: 9px; top: 6px; padding: 3px 7px; border-radius: 999px; background: #ffd5c4; color: #6a3a22; font: 700 10px/1 var(--font); box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+.cbook .prog { position: absolute; z-index: 3; left: 9px; right: 6px; bottom: 5px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .6); overflow: hidden; }
+.cbook .prog i { display: block; height: 100%; background: #6d5bd0; }
+.cbook.buy { opacity: .75; outline: 2px dashed rgba(40, 30, 80, .45); outline-offset: -4px; }
 .bk-board { height: 16px; margin: 0 -14px 0; background: linear-gradient(var(--wood-1), var(--wood-2)); box-shadow: 0 7px 9px -5px rgba(0, 0, 0, .4); }
-.bk-line + .bk-line { margin-top: 18px; }
-.spine { flex: none; position: relative; width: var(--w); height: calc(var(--hb) * var(--k)); border: 0; padding: 0; border-radius: 3px 3px 1px 1px; color: #fff; display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(90deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 20%, rgba(0, 0, 0, .22)), var(--c); box-shadow: 1px 0 2px rgba(0, 0, 0, .25); transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
-.spine::before, .spine::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: rgba(255, 255, 255, .32); }
-.spine::before { top: 9px; }
-.spine::after { bottom: 9px; }
-.spine .t { writing-mode: vertical-rl; display: block; height: calc(var(--hb) * var(--k) - 54px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 12.5px/1.2 var(--font); letter-spacing: .01em; text-align: center; }
-.spine.cur { transform: translateY(-12px); }
-.spine .rib { position: absolute; top: -4px; right: 25%; width: 8px; height: 20px; background: #d4443b; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
-.spine .gold { position: absolute; bottom: 16px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #e6c066; }
-@media (hover: hover) { .spine:hover { transform: translateY(-10px); } .spine.cur:hover { transform: translateY(-18px); } }
+.bk-line + .bk-line { margin-top: 24px; }
 .vtoggle { margin-left: auto; }
 
 /* ===== Pastel, Apple premium ===== */
@@ -541,12 +559,6 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
 .panel { border-radius: 28px; }
 .setcard, .tracker { border-radius: 22px; }
 .chip { background: var(--surface-2); }
-.spine { color: var(--ink-p); background: linear-gradient(90deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 22%, rgba(0, 0, 0, .10)), var(--c); box-shadow: 1px 0 2px rgba(60, 40, 90, .22); }
-.spine::before, .spine::after { background: rgba(40, 30, 80, .16); }
-.spine .rib { background: #ff7d8d; }
-.spine .gold { background: #fff; box-shadow: 0 0 0 2px rgba(40, 30, 80, .2); }
-.spine.buy { opacity: .72; outline: 2px dashed rgba(40, 30, 80, .4); outline-offset: -4px; }
-.spine .tag { position: absolute; top: -7px; left: 3px; width: 15px; height: 11px; border-radius: 3px; background: #ffd5c4; box-shadow: 0 1px 3px rgba(40, 30, 80, .3); transform: rotate(-9deg); }
 
 .dock .lb .lg { display: none; } .dock .lb .sm { display: inline; }
 .dock button { font-size: 9.5px; padding: 6px 0 4px; }
@@ -699,6 +711,10 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
 
   <section id="view-list">
     <div class="lt"><h1 id="lt-title">Accueil</h1><p id="count">Chargement…</p></div>
+    <div class="subtabs" id="subtabs" role="tablist" aria-label="Mes livres" hidden>
+      <button type="button" role="tab" data-sub="lib" aria-selected="true">Ma bibliothèque <i>0</i></button>
+      <button type="button" role="tab" data-sub="wish" aria-selected="false">Mes envies <i>0</i></button>
+    </div>
     <div class="search-row">
       <div class="search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -708,7 +724,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
         <option value="recent">Récents</option><option value="az">A → Z</option><option value="rating">Mieux notés</option><option value="year">Année</option>
       </select>
       <div class="seg vtoggle" id="s-bview" role="group" aria-label="Affichage des livres" hidden>
-        <button type="button" data-v="shelf">Étagère</button>
+        <button type="button" data-v="shelf">Couvertures</button>
         <button type="button" data-v="tiles">Tuiles</button>
       </div>
     </div>
@@ -772,6 +788,16 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
           <button type="button" data-dock="off">Masquer</button>
         </div>
       </div>
+    </div>
+
+    <div class="setcard" id="set-covers" hidden>
+      <h3>Couvertures des livres</h3>
+      <p id="cv-intro">Cherche sur internet la couverture des livres qui n’en ont pas encore (avec l’ISBN si tu l’as, sinon avec le titre et l’auteur).</p>
+      <div class="setrow">
+        <button id="btn-covers" class="btn small primary" type="button">Chercher les couvertures manquantes</button>
+        <button id="btn-covers-stop" class="btn small" type="button" hidden>Arrêter</button>
+      </div>
+      <p id="cv-note" class="note" role="status" hidden></p>
     </div>
 
     <div class="setcard">
@@ -906,8 +932,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       </div>
 
       <div class="field" id="f-bookx" hidden>
-        <span class="lbl">Prêt et achat</span>
-        <label class="chk" for="f-buy"><input type="checkbox" id="f-buy"> Je veux l’acheter</label>
+        <span class="lbl">Prêt et envie</span>
+        <label class="chk" for="f-buy"><input type="checkbox" id="f-buy"> Dans mes envies : je ne l’ai pas encore</label>
         <div class="loanrow">
           <input id="f-loan-to" type="text" maxlength="80" placeholder="Prêté à…" aria-label="Prêté à">
           <input id="f-loan-since" type="date" aria-label="Prêté depuis le">
@@ -946,6 +972,9 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       <button type="button" data-t="serie" data-c="serie"></button>
       <button type="button" data-t="livre" data-c="livre"></button>
     </div>
+    <div class="seg adddest" id="adddest" role="group" aria-label="Destination" hidden>
+      <button type="button" data-d="lib">Ma bibliothèque</button><button type="button" data-d="wish">Mes envies</button>
+    </div>
     <div class="search big"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="aq" type="search" aria-label="Rechercher" autocomplete="off" maxlength="120"></div>
     <div class="addacts" id="addacts"></div>
     <div class="addres" id="addres" aria-live="polite"></div>
@@ -980,6 +1009,17 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
 
   // Catégories de livres, sujets Google Books correspondants, et correspondance inverse
   var BCATS = ['Roman', 'Policier', 'Thriller', 'Science-fiction', 'Fantasy', 'Romance', 'Horreur', 'Histoire', 'Biographie', 'Jeunesse', 'Bande dessinée', 'Développement personnel', 'Sciences', 'Poésie', 'Essai'];
+  var P1 = '14-18 · ', P2 = '39-45 · ';
+  var BGROUPS = [
+    { g: 'Genres', c: BCATS },
+    { g: 'Seconde Guerre mondiale', c: ['Seconde Guerre mondiale', P2 + 'Front de l’Ouest', P2 + 'Front de l’Est', P2 + 'Bataille du Pacifique', P2 + 'Afrique du Nord et Méditerranée', P2 + 'Bataille de l’Atlantique', P2 + 'Guerre aérienne', P2 + 'Débarquement de Normandie', P2 + 'Bataille des Ardennes', P2 + 'Camps de concentration', P2 + 'Shoah', P2 + 'Résistance', P2 + 'Collaboration', P2 + 'Armes allemandes', P2 + 'Armes alliées', P2 + 'Chars et blindés', P2 + 'Services secrets', P2 + 'Forces spéciales', P2 + 'SS et Waffen-SS', P2 + 'Hitler et le Troisième Reich', P2 + 'Chefs et généraux', P2 + 'Témoignages de soldats', P2 + 'Vie des civils', P2 + 'Belgique occupée', P2 + 'Libération', P2 + 'Procès de Nuremberg'] },
+    { g: 'Première Guerre mondiale', c: ['Première Guerre mondiale', P1 + 'Origines de la guerre', P1 + 'Guerre des tranchées', P1 + 'Verdun', P1 + 'Somme et Ypres', P1 + 'Belgique 14-18', P1 + 'Front de l’Est', P1 + 'Orient et Dardanelles', P1 + 'Guerre navale', P1 + 'Aviation', P1 + 'Armes et matériel', P1 + 'Témoignages de poilus', P1 + 'Vie des civils', P1 + 'Armistice et Versailles', P1 + 'Chefs et généraux'] },
+    { g: 'Histoire', c: ['Histoire générale', 'Antiquité', 'Rome antique', 'Moyen Âge', 'Renaissance', 'Temps modernes', 'Révolution française', 'Napoléon', 'XIXe siècle', 'Colonisation', 'Guerre froide', 'Histoire de Belgique', 'Histoire de France', 'Histoire militaire', 'Grandes batailles', 'Biographie historique', 'Espionnage', 'Aviation et marine'] }
+  ];
+  var BUMB = { '39-45 · ': 'Seconde Guerre mondiale', '14-18 · ': 'Première Guerre mondiale' };
+  var BHIST_ALL = BGROUPS.slice(1).reduce(function (a, g) { return a.concat(g.c); }, []);
+  var BQ = { 'Seconde Guerre mondiale': 'seconde guerre mondiale', 'Première Guerre mondiale': 'première guerre mondiale 1914-1918', '39-45 · Bataille du Pacifique': 'bataille du Pacifique guerre 1941-1945', '39-45 · Camps de concentration': 'camps de concentration nazis', '39-45 · Résistance': 'résistance seconde guerre mondiale', '39-45 · Armes allemandes': 'armes allemandes seconde guerre mondiale Wehrmacht', '39-45 · Débarquement de Normandie': 'débarquement de Normandie 1944', '39-45 · Front de l’Est': 'front de l’Est 1941-1945 Stalingrad', '14-18 · Guerre des tranchées': 'guerre des tranchées 1914-1918', '14-18 · Verdun': 'bataille de Verdun 1916', 'Histoire de Belgique': 'histoire de Belgique' };
+  var DBOOK = BCATS.concat(['Seconde Guerre mondiale', '39-45 · Bataille du Pacifique', '39-45 · Camps de concentration', '39-45 · Résistance', '39-45 · Armes allemandes', '39-45 · Débarquement de Normandie', '39-45 · Front de l’Est', 'Première Guerre mondiale', '14-18 · Guerre des tranchées', '14-18 · Verdun', 'Histoire de Belgique']);
   var BSUBJ = { 'Roman': 'fiction', 'Policier': 'mystery', 'Thriller': 'thrillers', 'Science-fiction': 'science fiction', 'Fantasy': 'fantasy', 'Romance': 'romance', 'Horreur': 'horror', 'Histoire': 'history', 'Biographie': 'biography', 'Jeunesse': 'juvenile fiction', 'Bande dessinée': 'comics', 'Développement personnel': 'self-help', 'Sciences': 'science', 'Poésie': 'poetry', 'Essai': 'essays' };
   var BMAP = [[/science fiction/i, 'Science-fiction'], [/fantasy/i, 'Fantasy'], [/thriller|suspense/i, 'Thriller'], [/mystery|detective|crime/i, 'Policier'], [/romance/i, 'Romance'], [/horror/i, 'Horreur'], [/biograph|memoir/i, 'Biographie'], [/histor/i, 'Histoire'], [/juvenile|young adult|children/i, 'Jeunesse'], [/comic|graphic novel/i, 'Bande dessinée'], [/self-help|self help|personal development/i, 'Développement personnel'], [/science|nature|technolog|mathemat/i, 'Sciences'], [/poetry/i, 'Poésie'], [/essay|philosoph|literary criticism/i, 'Essai'], [/fiction|literary|novel/i, 'Roman']];
 
@@ -1032,6 +1072,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
 
   // ---------- État ----------
   var S = { sort: (function () { try { return localStorage.getItem('wl.sort') || 'recent'; } catch (e) { return 'recent'; } })(), ideas: {}, flag: null, coll: null, renaming: false, bview: (function () { try { return localStorage.getItem('wl.bview') || 'shelf'; } catch (e) { return 'shelf'; } })(), items: [], status: 'all', type: 'all', cat: null, q: '', tab: 'list', col: null, assets: undefined, sample: undefined, loading: true };
+  S.sub = lsGet('wl.sub') === 'wish' ? 'wish' : 'lib';
   var D = { media: 'video', status: 'idle', kind: null, value: '', label: '', cat: null, groups: [], ctl: null, seq: 0, loadingMore: false, error: null };
   var F = null;
   var lastFocus = null;
@@ -1091,7 +1132,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function allCats(withForm) {
     var set = new Set();
     S.items.forEach(function (i) { (i.categories || []).forEach(function (c) { set.add(c); }); });
-    if (withForm) { (F && F.type === 'livre' ? BCATS : CATS).forEach(function (c) { set.add(c); }); if (F) F.cats.forEach(function (c) { set.add(c); }); }
+    if (withForm) { (F && F.type === 'livre' ? BCATS.concat(BHIST_ALL) : CATS).forEach(function (c) { set.add(c); }); if (F) F.cats.forEach(function (c) { set.add(c); }); }
     return Array.from(set).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
   }
   function gradient(title) {
@@ -1254,7 +1295,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     try {
       var dig = String(value).replace(/[\s-]/g, '');
       var isIsbn = kind !== 'cat' && /^(\d{13}|\d{9}[\dXx])$/.test(dig);
-      var q = kind === 'cat' ? 'subject:' + (BSUBJ[value] || value) : (isIsbn ? 'isbn:' + dig : value);
+      var q = kind === 'cat' ? (BQ[value] ? BQ[value] : 'subject:' + (BSUBJ[value] || value)) : (isIsbn ? 'isbn:' + dig : value);
       var d = await getJson('https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=20&q=' + encodeURIComponent(q) + (kind === 'cat' ? '&langRestrict=fr&orderBy=relevance' : ''));
       items = (d.items || []).map(fromGoogle).filter(Boolean);
     } catch (e) { if (kind === 'cat') throw e; }
@@ -1312,7 +1353,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function matches(it) {
     if (S.type !== 'all' && it.type !== S.type) return false;
     if (S.flag === 'loan' && !it.loanTo) return false;
-    if (S.flag === 'buy' && !it.buy) return false;
+    if (S.type === 'livre' && (S.sub === 'wish') !== !!it.buy) return false;
     if (S.cat && (it.categories || []).indexOf(S.cat) < 0) return false;
     if (S.q) {
       var hay = norm([it.title, it.creator, (it.categories || []).join(' ')].join(' '));
@@ -1326,7 +1367,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function render() {
     renderTabs(); renderCount(); renderFilters(); renderShelves(); renderBridge();
     if (S.tab === 'discover') renderDiscover();
-    if (S.tab === 'settings') renderSettings();
+    if (S.tab === 'settings') { renderSettings(); paintCoverCard(); }
     if (S.tab === 'stats') renderStats();
     if (S.tab === 'coll') renderColl();
   }
@@ -1351,18 +1392,19 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     $$('#s-bview button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.bview)); });
   }
   function renderCount() {
-    var pool = S.items.filter(function (i) { return S.type === 'all' || i.type === S.type; });
+    var pool = S.items.filter(function (i) { return S.type === 'all' || (i.type === S.type && (S.type !== 'livre' || (S.sub === 'wish') === !!i.buy)); });
     var n = pool.length;
     var a = pool.filter(function (i) { return i.status === 'a_voir'; }).length;
     var e = pool.filter(function (i) { return i.status === 'en_cours'; }).length;
     var w = S.type === 'livre' ? 'à lire' : S.type === 'all' ? 'à voir ou lire' : 'à voir';
     $('#count').textContent = S.loading ? 'Chargement…'
+      : S.type === 'livre' && S.sub === 'wish' ? (n ? n + ' livre' + (n > 1 ? 's' : '') + ' que j’aimerais avoir ou lire' : 'Aucune envie pour l’instant')
       : n === 0 ? 'Aucun titre pour l’instant'
       : n + ' titre' + (n > 1 ? 's' : '') + ' · ' + a + ' ' + w + ' · ' + e + ' en cours';
   }
   function renderFilters() {
     var counts = { all: S.items.length, a_voir: 0, en_cours: 0, vu: 0 };
-    S.items.forEach(function (i) { if ((S.type === 'all' || i.type === S.type) && counts[i.status] !== undefined) counts[i.status]++; });
+    S.items.forEach(function (i) { if ((S.type === 'all' || i.type === S.type) && (S.type !== 'livre' || (S.sub === 'wish') === !!i.buy) && counts[i.status] !== undefined) counts[i.status]++; });
     counts.all = counts.a_voir + counts.en_cours + counts.vu;
     var st = $('#f-status');
     st.replaceChildren();
@@ -1371,20 +1413,25 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       st.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.status === d[0]), onclick: function () { S.status = d[0]; render(); } }, d[1], h('i', { text: String(counts[d[0]]) })));
     });
     var cset = new Set();
-    S.items.forEach(function (i) { if (S.type === 'all' || i.type === S.type) (i.categories || []).forEach(function (c) { cset.add(c); }); });
+    S.items.forEach(function (i) { if ((S.type === 'all' || i.type === S.type) && (S.type !== 'livre' || (S.sub === 'wish') === !!i.buy)) (i.categories || []).forEach(function (c) { cset.add(c); }); });
     var cats = Array.from(cset).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
     if (S.cat && cats.indexOf(S.cat) < 0) S.cat = null;
     var box = $('#f-cats');
     box.replaceChildren();
     cats.forEach(function (c) { box.append(dotChip(c, catHue(c), S.cat === c, function () { S.cat = S.cat === c ? null : c; render(); })); });
-    var nLoan = S.items.filter(function (i) { return i.loanTo; }).length, nBuy = S.items.filter(function (i) { return i.buy; }).length;
-    if (S.type === 'livre' || nLoan || nBuy) {
+    var nLoan = S.items.filter(function (i) { return i.loanTo; }).length;
+    if (S.type === 'livre' && S.sub === 'lib') {
       st.append(h('span', { class: 'sep' }));
-      [['loan', 'Prêtés', nLoan], ['buy', 'À acheter', nBuy]].forEach(function (d) {
-        if (S.type !== 'livre' && !d[2]) return;
-        st.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.flag === d[0]), onclick: function () { S.flag = S.flag === d[0] ? null : d[0]; render(); } }, d[1], h('i', { text: String(d[2]) })));
-      });
+      st.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.flag === 'loan'), onclick: function () { S.flag = S.flag === 'loan' ? null : 'loan'; render(); } }, 'Prêtés', h('i', { text: String(nLoan) })));
     }
+    st.hidden = S.type === 'livre' && S.sub === 'wish';
+    var nLib = S.items.filter(function (i) { return i.type === 'livre' && !i.buy; }).length, nWish = S.items.filter(function (i) { return i.type === 'livre' && i.buy; }).length;
+    $('#subtabs').hidden = S.type !== 'livre';
+    $$('#subtabs button').forEach(function (b) {
+      var w = b.dataset.sub === 'wish';
+      b.setAttribute('aria-selected', String((S.sub === 'wish') === w));
+      b.querySelector('i').textContent = String(w ? nWish : nLib);
+    });
     $('#fbar').hidden = S.items.length === 0 || S.type === 'all';
     $('#sort').hidden = S.type === 'all'; $('#sort').value = S.sort;
     $('#btn-clear-ex').hidden = !S.items.some(function (i) { return i.example; });
@@ -1408,6 +1455,11 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     }
     var list = S.items.filter(matches);
     var shown = 0;
+    if (S.type === 'livre' && S.sub === 'wish') {
+      var wr = list.slice().sort(sorter('a_voir'));
+      if (wr.length) { shown = 1; root.append(shelf('Mes envies', wr)); }
+      renderEmpty(shown); packAll(); return;
+    }
     var SH = S.type === 'livre' ? ['À lire', 'Déjà lus'] : S.type === 'all' ? ['À voir ou à lire', 'Terminés'] : ['À voir', 'Déjà vus'];
     [['en_cours', 'En cours'], ['a_voir', SH[0]], ['vu', SH[1]]].forEach(function (d) {
       if (S.status !== 'all' && S.status !== d[0]) return;
@@ -1420,38 +1472,34 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     packAll();
   }
   var BOOKCASES = [];
-  var SPINES = [[255, 70, 83], [20, 85, 83], [200, 75, 80], [150, 55, 78], [340, 80, 85], [48, 85, 82], [280, 60, 84], [170, 55, 76], [10, 75, 84], [225, 70, 84], [95, 50, 78], [320, 55, 83]];
   function hashOf(str2) { var x = 7; str2 = String(str2); for (var i = 0; i < str2.length; i++) x = (x * 33 + str2.charCodeAt(i)) >>> 0; return x; }
-  function spine(it) {
-    var hs = hashOf(it.title + '|' + (it.creator || '')), c = SPINES[hs % SPINES.length];
-    var w = it.pages ? Math.round(28 + Math.min(it.pages, 800) / 800 * 30) : 36 + (hs >> 3) % 8;
-    var hb = 150 + (hs >> 5) % 6 * 9;
-    var b = h('button', { class: 'spine' + (it.status === 'en_cours' ? ' cur' : '') + (it.buy ? ' buy' : ''), type: 'button', 'aria-label': it.title + (it.creator ? ', ' + it.creator : ''), title: it.title + (it.creator ? ' · ' + it.creator : '') + (it.loanTo ? ' · prêté à ' + it.loanTo : '') + (it.buy ? ' · à acheter' : ''), onclick: function (e) { openFrom(e.currentTarget, it); } },
+  function coverBook(it) {
+    var pr = it.status === 'en_cours' ? pct(it) : null;
+    var b = h('button', { class: 'cbook', type: 'button', 'aria-label': it.title + (it.creator ? ', ' + it.creator : ''), title: it.title + (it.creator ? ' · ' + it.creator : '') + (it.loanTo ? ' · prêté à ' + it.loanTo : ''), onclick: function (e) { openFrom(e.currentTarget, it); } },
+      posterImg(posterSrc(it), it.title),
       it.status === 'en_cours' ? h('span', { class: 'rib', 'aria-hidden': 'true' }) : null,
-      it.loanTo ? h('span', { class: 'tag', 'aria-hidden': 'true' }) : null,
-      h('span', { class: 't', text: it.title }),
-      it.status === 'vu' ? h('span', { class: 'gold', 'aria-hidden': 'true' }) : null);
-    b.style.setProperty('--w', w + 'px'); b.style.setProperty('--hb', hb + 'px'); b.style.setProperty('--c', 'hsl(' + c[0] + ' ' + c[1] + '% ' + c[2] + '%)');
-    b._w = w;
+      it.loanTo ? h('span', { class: 'tag', text: 'Prêté' }) : null,
+      pr ? h('span', { class: 'prog', 'aria-hidden': 'true' }, h('i', { style: 'width:' + pr + '%' })) : null,
+      it.status === 'vu' ? h('span', { class: 'ok', 'aria-hidden': 'true', text: '✓' }) : null);
     return b;
   }
   function packCase(bc) {
     var host = bc.el; if (!host.clientWidth) return;
-    var cs = getComputedStyle(host), avail = host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 12;
+    var cs = getComputedStyle(host), avail = host.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 12, gap = 10;
+    var n = Math.max(3, Math.floor((avail + gap) / (142 + gap))), cw = Math.min(170, Math.floor((avail - gap * (n - 1)) / n));
     host.replaceChildren();
-    var rows = [[]], used = 0;
-    bc.spines.forEach(function (sp) {
-      if (used + sp._w + 3 > avail && rows[rows.length - 1].length) { rows.push([]); used = 0; }
-      rows[rows.length - 1].push(sp); used += sp._w + 3;
-    });
-    rows.forEach(function (r) { host.append(h('div', { class: 'bk-line' }, h('div', { class: 'bk-books' }, r), h('div', { class: 'bk-board' }))); });
+    for (var k = 0; k < bc.books.length; k += n) {
+      var row = bc.books.slice(k, k + n);
+      row.forEach(function (b) { b.style.setProperty('--cw', cw + 'px'); });
+      host.append(h('div', { class: 'bk-line' }, h('div', { class: 'bk-books' }, row), h('div', { class: 'bk-board' })));
+    }
   }
   function packAll() { BOOKCASES = BOOKCASES.filter(function (b) { return b.el.isConnected; }); BOOKCASES.forEach(packCase); }
   var packT = null;
   window.addEventListener('resize', function () { clearTimeout(packT); packT = setTimeout(packAll, 120); });
   function bookshelf(label, rows) {
     var host = h('div', { class: 'bookcase', role: 'list' });
-    BOOKCASES.push({ el: host, spines: rows.map(spine) });
+    BOOKCASES.push({ el: host, books: rows.map(coverBook) });
     return h('section', { class: 'shelf' },
       h('div', { class: 'shelf-head' }, h('h2', { class: 'sec', text: label }), h('span', { class: 'n', text: String(rows.length) })),
       host);
@@ -1476,12 +1524,12 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     var by = function (t) { return S.items.filter(function (i) { return i.type === t; }); };
     var cnt = function (arr, st) { return arr.filter(function (i) { return i.status === st; }).length; };
     var box = h('div', { class: 'home' });
-    var F2 = by('film'), SE = by('serie'), LI = by('livre');
+    var F2 = by('film'), SE = by('serie'), LI = by('livre').filter(function (i) { return !i.buy; }), WI = by('livre').length - LI.length;
     var ov = function (cls, ic, nav, label, n, sub) { return h('button', { class: 'ov ' + cls, type: 'button', onclick: function () { go(nav); } }, h('span', { class: 'ic' }, icon(ic)), h('div', {}, n != null ? h('div', { class: 'n', text: String(n) }) : null, n != null ? h('b', { text: label }) : h('span', { class: 't', text: label }), h('small', { text: sub }))); };
     box.append(h('section', {}, h('div', { class: 'ovgrid' },
       ov('peach', 'film', 'film', 'Films', F2.length, cnt(F2, 'a_voir') + ' à voir · ' + cnt(F2, 'vu') + ' vus'),
       ov('sky', 'tv', 'serie', 'Séries', SE.length, cnt(SE, 'en_cours') + ' en cours · ' + cnt(SE, 'a_voir') + ' à voir'),
-      ov('mint', 'book', 'livre', 'Livres', LI.length, cnt(LI, 'en_cours') + ' en cours · ' + cnt(LI, 'a_voir') + ' à lire'),
+      ov('mint', 'book', 'livre', 'Livres', LI.length, cnt(LI, 'en_cours') + ' en cours · ' + cnt(LI, 'a_voir') + ' à lire' + (WI ? ' · ' + WI + ' envie' + (WI > 1 ? 's' : '') : '')),
       ov('rose', 'stack', 'coll', 'Collections', collNames().length, 'Mes listes à moi'),
       ov('butter', 'compass', 'discover', 'Découvrir', null, 'Chercher et ajouter un titre'),
       ov('lav', 'chart', 'stats', 'Statistiques', null, 'Mes chiffres et mon objectif'))));
@@ -1520,7 +1568,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       h('span', { class: 'glass tl', title: typeName(it.type), 'aria-label': typeName(it.type) }, icon(TYPE_IC[it.type] || 'film')),
       it.example ? h('span', { class: 'glass tr', text: 'Exemple' }) : null,
       it.loanTo ? h('span', { class: 'glass f1', text: 'Prêté' }) : null,
-      it.buy ? h('span', { class: 'glass f2', text: 'À acheter' }) : null,
+      it.buy ? h('span', { class: 'glass f2', text: 'Envie' }) : null,
       lab ? h('span', { class: 'glass bl', text: lab }) : null,
       it.rating ? h('span', { class: 'glass br', 'aria-hidden': 'true', text: '★'.repeat(it.rating) }) : null,
       p != null && p > 0 ? h('span', { class: 'pbar', 'aria-hidden': 'true' }, h('i', { style: 'width:' + p + '%' })) : null);
@@ -1547,9 +1595,10 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     } else {
       var plain = S.type !== 'all' && !S.q && !S.cat && S.status === 'all';
       var nm = { film: 'film', serie: 'série', livre: 'livre' }[S.type];
-      if (plain) box.append(h('h2', { text: S.type === 'livre' ? 'Aucun livre pour l’instant' : S.type === 'serie' ? 'Aucune série pour l’instant' : 'Aucun film pour l’instant' }),
+      if (plain && S.type === 'livre' && S.sub === 'wish') box.append(h('h2', { text: 'Ta liste d’envies est vide' }), h('p', { text: 'Ajoute ici les livres que tu aimerais lire ou acheter un jour. Quand tu les as, ils passent dans ta bibliothèque.' }), h('div', { class: 'btns' }, h('button', { class: 'btn primary', type: 'button', onclick: function () { openAdd('livre', 'wish'); } }, '+ Ajouter une envie'), h('button', { class: 'btn', type: 'button', onclick: function () { go('discover'); } }, 'Découvrir')));
+      else if (plain) box.append(h('h2', { text: S.type === 'livre' ? 'Aucun livre pour l’instant' : S.type === 'serie' ? 'Aucune série pour l’instant' : 'Aucun film pour l’instant' }),
         h('p', { text: 'Ajoute ton premier ' + nm + ' en quelques secondes.' }),
-        h('div', { class: 'btns' }, h('button', { class: 'btn primary', type: 'button', onclick: function () { openAdd(S.type); } }, '+ Ajouter un ' + nm), h('button', { class: 'btn', type: 'button', onclick: function () { go('discover'); } }, 'Découvrir')));
+        h('div', { class: 'btns' }, h('button', { class: 'btn primary', type: 'button', onclick: function () { openAdd(S.type, S.type === 'livre' ? 'lib' : null); } }, '+ Ajouter un ' + nm), h('button', { class: 'btn', type: 'button', onclick: function () { go('discover'); } }, 'Découvrir')));
       else box.append(h('h2', { text: 'Rien ne correspond' }), h('p', { text: 'Aucun titre de votre liste ne répond à ces filtres.' }),
         h('div', { class: 'btns' }, h('button', { class: 'btn', type: 'button', onclick: resetFilters }, 'Réinitialiser les filtres')));
     }
@@ -1674,7 +1723,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     $('#dq').placeholder = D.media === 'book' ? 'Un titre, un auteur, un ISBN' : 'Un titre, un acteur, une ambiance';
     var cats = $('#dcats');
     cats.replaceChildren();
-    (D.media === 'book' ? BCATS : CATS).forEach(function (c) {
+    (D.media === 'book' ? DBOOK : CATS).forEach(function (c) {
       cats.append(dotChip(c, catHue(c), D.cat === c && D.status !== 'idle', function () { $('#dq').value = ''; runDiscover('cat', c); }));
     });
     $('#credit').hidden = MODE !== 'site' || D.media !== 'video';
@@ -1726,9 +1775,13 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     return h('article', { class: 'dcard' }, poster,
       h('div', { class: 'meta' }, h('h3', { text: r.title }), h('p', { text: [r.type === 'livre' ? r.creator : null, r.year, r.genres.slice(0, 2).join(', ')].filter(Boolean).join(' · ') })),
       inl ? h('button', { class: 'btn small', type: 'button', disabled: true }, 'Dans ma liste')
-          : h('button', { class: 'btn small primary', type: 'button', onclick: function (e) { quickAdd(r, e.currentTarget); } }, r.type === 'livre' ? 'Ajouter à lire' : 'Ajouter à voir'));
+          : (r.type === 'livre'
+          ? h('span', { class: 'dbtns' },
+              h('button', { class: 'btn small primary', type: 'button', onclick: function (e) { var row = e.currentTarget.parentNode; quickAdd(r, e.currentTarget, true).then(function () { row.querySelectorAll('button').forEach(function (x) { x.disabled = true; }); }); } }, '+ Mes envies'),
+              h('button', { class: 'btn small', type: 'button', onclick: function (e) { var row = e.currentTarget.parentNode; quickAdd(r, e.currentTarget, false).then(function () { row.querySelectorAll('button').forEach(function (x) { x.disabled = true; }); }); } }, 'Je l’ai déjà'))
+          : h('button', { class: 'btn small primary', type: 'button', onclick: function (e) { quickAdd(r, e.currentTarget); } }, 'Ajouter à voir')));
   }
-  async function quickAdd(r, btn) {
+  async function quickAdd(r, btn, buy) {
     if (btn) { btn.disabled = true; btn.textContent = 'Ajout…'; }
     var rec = Object.assign({}, r);
     if (MODE === 'site' && rec.tmdbId) { try { await tmDetails(rec); } catch (e) { /* fiche partielle acceptée */ } }
@@ -1737,11 +1790,11 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       await put({
         id: newId(), title: rec.title, type: rec.type, status: 'a_voir', year: rec.year, creator: rec.creator || '', synopsis: rec.synopsis || '',
         categories: (rec.genres || []).slice(), season: rec.type === 'serie' ? (rec.seasons ? rec.seasons[0].n : 1) : null, episode: rec.type === 'serie' ? 0 : null,
-        runtime: rec.runtime || null, loanTo: '', loanSince: null, buy: false, collections: [], seasons: rec.seasons || null, page: rec.type === 'livre' ? 0 : null, pages: rec.pages || null, extId: rec.extId || null, publisher: rec.publisher || '', isbn: rec.isbn || '', rating: 0, comment: '', posterId: null, posterUrl: safePoster(rec.posterUrl), tmdbId: rec.tmdbId || null,
+        runtime: rec.runtime || null, loanTo: '', loanSince: null, buy: rec.type === 'livre' && !!buy, collections: [], seasons: rec.seasons || null, page: rec.type === 'livre' ? 0 : null, pages: rec.pages || null, extId: rec.extId || null, publisher: rec.publisher || '', isbn: rec.isbn || '', rating: 0, comment: '', posterId: null, posterUrl: safePoster(rec.posterUrl), tmdbId: rec.tmdbId || null,
         example: false, createdAt: now, updatedAt: now, seenAt: null
       });
-      toast('« ' + rec.title + ' » ajouté ' + (rec.type === 'livre' ? 'à lire' : 'à voir'));
-    } catch (e) { saveError(e); if (btn) { btn.disabled = false; btn.textContent = rec.type === 'livre' ? 'Ajouter à lire' : 'Ajouter à voir'; } }
+      toast('« ' + rec.title + ' » ajouté ' + (rec.type === 'livre' ? (buy ? 'à tes envies' : 'à ta bibliothèque') : 'à voir'));
+    } catch (e) { saveError(e); if (btn) { btn.disabled = false; btn.textContent = rec.type === 'livre' ? (buy ? 'Mes envies' : 'Je l’ai déjà') : 'Ajouter à voir'; } }
   }
 
   // ---------- Exemples ----------
@@ -1811,7 +1864,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       seasons: pre ? validSeasons(pre.seasons) : null, tmdbId: pre ? pre.tmdbId || null : null, rating: 0, cats: pre ? pre.genres.slice() : [],
       page: 0, pages: pre ? pre.pages || null : null, extId: pre ? pre.extId || null : null, publisher: pre ? pre.publisher || '' : '', isbn: pre ? pre.isbn || '' : '',
       posterId: null, posterUrl: pre ? safePoster(pre.posterUrl) : null, pending: null, toDelete: [], seenAt: null,
-      loanTo: '', loanSince: null, buy: false, collections: S.tab === 'coll' && S.coll ? [S.coll] : [], runtime: pre ? pre.runtime || null : null
+      loanTo: '', loanSince: null, buy: !!(pre && pre.buy), collections: S.tab === 'coll' && S.coll ? [S.coll] : [], runtime: pre ? pre.runtime || null : null
     };
     if (F.seasons && !F.episode) F.season = F.seasons[0].n;
     F.viewSeason = F.season;
@@ -1904,19 +1957,38 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     $('#poster-tools').hidden = !canPoster;
     $('#poster-note').hidden = canPoster || S.assets === undefined;
   }
+  var CGO = {};
+  function catPill(c) {
+    var on = F.cats.indexOf(c) >= 0, hu = catHue(c);
+    var b = h('button', { class: 'pill', type: 'button', 'aria-pressed': String(on), onclick: function () {
+      var i = F.cats.indexOf(c);
+      if (i >= 0) F.cats.splice(i, 1);
+      else {
+        F.cats.push(c);
+        Object.keys(BUMB).forEach(function (pre) { if (c.indexOf(pre) === 0 && F.cats.indexOf(BUMB[pre]) < 0) F.cats.push(BUMB[pre]); });
+      }
+      renderFormCats();
+    } }, h('span', { class: 'dot' }), c);
+    b.querySelector('.dot').style.background = 'hsl(' + hu + ' 55% 62%)';
+    b.style.setProperty('--ph', hu);
+    return b;
+  }
   function renderFormCats() {
     var box = $('#chips-form');
     box.replaceChildren();
-    allCats(true).forEach(function (c) {
-      var on = F.cats.indexOf(c) >= 0, hu = catHue(c);
-      var b = h('button', { class: 'pill', type: 'button', 'aria-pressed': String(on), onclick: function () {
-        var i = F.cats.indexOf(c);
-        if (i >= 0) F.cats.splice(i, 1); else F.cats.push(c);
-        renderFormCats();
-      } }, h('span', { class: 'dot' }), c);
-      b.querySelector('.dot').style.background = 'hsl(' + hu + ' 55% 62%)';
-      b.style.setProperty('--ph', hu);
-      box.append(b);
+    if (!F || F.type !== 'livre') { box.classList.remove('grouped'); allCats(true).forEach(function (c) { box.append(catPill(c)); }); return; }
+    box.classList.add('grouped');
+    var known = new Set(BCATS.concat(BHIST_ALL));
+    var groups = BGROUPS.map(function (g) { return { g: g.g, c: g.c }; });
+    var mine = allCats(true).filter(function (c) { return !known.has(c); });
+    if (mine.length) groups.push({ g: 'Mes autres catégories', c: mine });
+    groups.forEach(function (gr) {
+      var nsel = gr.c.filter(function (c) { return F.cats.indexOf(c) >= 0; }).length;
+      var open = CGO[gr.g] !== undefined ? CGO[gr.g] : (nsel > 0 || gr.g === 'Genres' || gr.g === 'Mes autres catégories');
+      var head = h('button', { class: 'cg-h', type: 'button', 'aria-expanded': String(open), onclick: function () { CGO[gr.g] = !open; renderFormCats(); } },
+        h('span', { class: 'cg-ch', 'aria-hidden': 'true', text: open ? '▾' : '▸' }), gr.g, nsel ? h('i', { text: String(nsel) }) : null);
+      var body = h('div', { class: 'pills' }, open ? gr.c.map(catPill) : []);
+      box.append(h('div', { class: 'cgroup' }, head, body));
     });
   }
   function renderPosterPreview() {
@@ -2424,8 +2496,71 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       else { list.forEach(function (c) { S.items.push(c); }); if (MODE === 'site') persistSite(); render(); }
       IMP = null; renderImportPanel();
       note('#io-note', list.length + ' titre(s) importé(s).');
+      if (MODE === 'site' && missingCovers().length) setTimeout(runCovers, 400);
     } catch (e) { saveError(e); }
   }
+  // ---------- Couvertures manquantes (livres) ----------
+  var CV = { run: false, stop: false };
+  function missingCovers() { return S.items.filter(function (i) { return i.type === 'livre' && !i.posterId && !safePoster(i.posterUrl); }); }
+  function words(t) { return norm(t).split(/[^a-z0-9]+/).filter(function (w) { return w.length > 2; }); }
+  function titleOk(want, got) {
+    var a = words(want), b = ' ' + words(got).join(' ') + ' ';
+    if (!a.length) return false;
+    var hit = a.filter(function (w) { return b.indexOf(' ' + w + ' ') >= 0 || b.indexOf(w) >= 0; }).length;
+    return hit / a.length >= 0.6;
+  }
+  function probeImg(url) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im.naturalWidth > 50); }; im.onerror = function () { ok(false); }; im.src = url; }); }
+  async function findCover(it) {
+    var dig = String(it.isbn || '').replace(/[^0-9Xx]/g, ''), hasIsbn = /^(\d{13}|\d{9}[\dXx])$/.test(dig);
+    var author = String(it.creator || '').split(/[,;&]| et /)[0].trim();
+    var qs = [];
+    if (hasIsbn) qs.push({ q: 'isbn:' + dig, strict: false });
+    qs.push({ q: 'intitle:' + it.title + (author ? ' inauthor:' + author : ''), strict: true });
+    for (var k = 0; k < qs.length; k++) {
+      try {
+        var d = await getJson('https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=6&q=' + encodeURIComponent(qs[k].q));
+        var rs = (d.items || []).map(fromGoogle).filter(Boolean);
+        for (var m = 0; m < rs.length; m++) if (rs[m].posterUrl && (!qs[k].strict || titleOk(it.title, rs[m].title))) return safePoster(rs[m].posterUrl);
+      } catch (e) { if (e && e.code === 'http') { CV.limited = true; } }
+    }
+    if (hasIsbn) { var u = 'https://covers.openlibrary.org/b/isbn/' + dig + '-M.jpg?default=false'; if (await probeImg(u)) return u; }
+    try {
+      var o = await getJson('https://openlibrary.org/search.json?limit=6&fields=title,author_name,cover_i&title=' + encodeURIComponent(it.title) + (author ? '&author=' + encodeURIComponent(author) : ''));
+      var hit = (o.docs || []).find(function (x) { return x.cover_i && titleOk(it.title, x.title); });
+      if (hit) return 'https://covers.openlibrary.org/b/id/' + hit.cover_i + '-M.jpg';
+    } catch (e) {}
+    return null;
+  }
+  function paintCoverCard() {
+    var card = $('#set-covers'); if (!card) return;
+    card.hidden = MODE !== 'site';
+    if (CV.run) return;
+    var n = missingCovers().length;
+    $('#btn-covers').disabled = n === 0;
+    note('#cv-note', n ? n + ' livre(s) sans couverture.' : (S.items.some(function (i) { return i.type === 'livre'; }) ? 'Tous tes livres ont une couverture.' : ''));
+  }
+  async function runCovers() {
+    if (CV.run || MODE !== 'site') return;
+    var list = missingCovers(); if (!list.length) { paintCoverCard(); return; }
+    CV.run = true; CV.stop = false; CV.limited = false;
+    $('#btn-covers').hidden = true; $('#btn-covers-stop').hidden = false;
+    var found = 0, done = 0;
+    for (var i = 0; i < list.length && !CV.stop; i++) {
+      note('#cv-note', 'Recherche… ' + (i + 1) + ' / ' + list.length + ' · ' + found + ' trouvée(s)');
+      var u = null; try { u = await findCover(list[i]); } catch (e) {}
+      done++;
+      if (u) { list[i].posterUrl = u; list[i].updatedAt = Date.now(); found++; if (found % 8 === 0) { persistSite(); render(); } }
+      await new Promise(function (r) { setTimeout(r, 320); });
+    }
+    persistSite(); CV.run = false;
+    $('#btn-covers').hidden = false; $('#btn-covers-stop').hidden = true;
+    render();
+    var left = missingCovers().length;
+    note('#cv-note', found + ' couverture(s) ajoutée(s)' + (left ? ', ' + left + ' introuvable(s) (tu peux en choisir une à la main dans la fiche du livre).' : '.') + (CV.limited ? ' Google a limité les demandes : réessaie un peu plus tard pour le reste.' : ''));
+  }
+  $('#btn-covers').addEventListener('click', runCovers);
+  $('#btn-covers-stop').addEventListener('click', function () { CV.stop = true; });
+
   var sheetJsP = null;
   function loadSheetJs() {
     if (window.XLSX) return Promise.resolve(window.XLSX);
@@ -2674,7 +2809,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     box.append(stCard('rose', 'Genres préférés', top.length ? [h('div', { class: 'hbars' }, tbars), h('p', { text: avg ? 'Note moyenne : ' + avg.toFixed(1).replace('.', ',') + ' sur 5 (' + rated.length + ' note' + (rated.length > 1 ? 's' : '') + ')' : 'Ajoute des catégories et des notes pour affiner.' })] : [h('p', { text: 'Pas encore de catégories renseignées.' })]));
 
     var lentBox = lent.length ? h('div', { class: 'lentlist' }, lent.sort(function (a, b) { return (a.loanSince || 0) - (b.loanSince || 0); }).map(function (i) { return h('div', {}, h('span', { text: i.title }), h('span', { text: i.loanTo + (i.loanSince ? ' · ' + sinceText(i.loanSince) : '') })); })) : h('p', { text: 'Aucun livre prêté pour l’instant.' });
-    box.append(stCard('lav wide', 'Livres prêtés · ' + lent.length + (buyN ? ' · ' + buyN + ' à acheter' : ''), [lentBox]));
+    box.append(stCard('lav wide', 'Livres prêtés · ' + lent.length + (buyN ? ' · ' + buyN + ' envie' + (buyN > 1 ? 's' : '') : ''), [lentBox]));
   }
 
   // ---------- Navigation ----------
@@ -2717,8 +2852,9 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   // ---------- Ajout rapide ----------
   var A = { type: 'film', seq: 0, t: 0 };
   var ADD_HINT = { film: 'Titre du film…', serie: 'Titre de la série…', livre: 'Titre, auteur ou ISBN…' };
-  function openAdd(type) {
+  function openAdd(type, dest) {
     lastFocus = document.activeElement;
+    A.dest = dest || (S.tab === 'list' && S.type === 'livre' ? S.sub : (A.dest || 'lib'));
     A.type = type || (S.tab === 'list' && S.type !== 'all' ? S.type : A.type || 'film');
     $('#addov').hidden = false; document.documentElement.style.overflow = 'hidden';
     $('#aq').value = '';
@@ -2736,6 +2872,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       b.setAttribute('aria-pressed', String(b.dataset.t === A.type));
     });
     $('#aq').placeholder = ADD_HINT[A.type];
+    $('#adddest').hidden = A.type !== 'livre';
+    $$('#adddest button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.d === A.dest)); });
     var acts = $('#addacts'); acts.replaceChildren();
     if (A.type === 'livre' && MODE === 'site') acts.append(h('button', { class: 'btn primary', type: 'button', onclick: function () { scanStart(); } }, '📷 Scanner le code-barres'));
     acts.append(h('button', { class: 'btn', type: 'button', onclick: addManual }, '✍️ Saisir à la main'));
@@ -2743,7 +2881,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function addManual() {
     var t = A.type, q = $('#aq').value.trim();
     closeAdd(); openSheet(null);
-    if (F) { F.type = t; if (t === 'film' && F.status === 'en_cours') F.status = 'a_voir'; syncForm(); if (q && !/^[\d\s-]+$/.test(q)) $('#f-title').value = q; }
+    if (F) { F.type = t; F.buy = t === 'livre' && A.dest === 'wish'; if (t === 'film' && F.status === 'en_cours') F.status = 'a_voir'; syncForm(); if (q && !/^[\d\s-]+$/.test(q)) $('#f-title').value = q; }
   }
   async function addSearch(q) {
     var box = $('#addres'), seq = ++A.seq, media = A.type === 'livre' ? 'book' : 'video';
@@ -2773,12 +2911,12 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     box.replaceChildren();
     if (!items.length) { box.append(h('p', { class: 'addnote', text: 'Aucun résultat. Essaie un autre titre, ou saisis-le à la main.' })); return; }
     items.slice(0, 12).forEach(function (r) {
-      var inl = inList(r), edit = function () { closeAdd(); openSheet(null, r); };
+      var inl = inList(r), wishy = r.type === 'livre' && A.dest === 'wish', edit = function () { closeAdd(); openSheet(null, wishy ? Object.assign({}, r, { buy: true }) : r); };
       box.append(h('div', { class: 'arow' },
         h('button', { class: 'ap', type: 'button', 'aria-label': 'Voir ' + r.title, onclick: edit }, posterImg(safePoster(r.posterUrl), r.title)),
         h('button', { class: 'at', type: 'button', onclick: edit }, h('b', { text: r.title }), h('span', { text: [r.type === 'livre' ? r.creator : null, r.year, (r.genres || []).slice(0, 2).join(', ')].filter(Boolean).join(' · ') })),
         inl ? h('button', { class: 'btn small', type: 'button', disabled: true }, 'Dans ma liste')
-            : h('button', { class: 'btn small primary', type: 'button', onclick: async function (e) { var b = e.currentTarget; await quickAdd(r, b); if (b.disabled) b.textContent = 'Ajouté ✓'; } }, r.type === 'livre' ? '+ À lire' : '+ À voir')));
+            : h('button', { class: 'btn small primary', type: 'button', onclick: async function (e) { var b = e.currentTarget; await quickAdd(r, b, wishy); if (b.disabled) b.textContent = 'Ajouté ✓'; } }, r.type === 'livre' ? (wishy ? '+ Envie' : '+ Biblio') : '+ À voir')));
     });
   }
   $('#add-close').addEventListener('click', closeAdd);
@@ -2918,6 +3056,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   $$('#s-theme button').forEach(function (b) { b.addEventListener('click', function () { lsSet('wl.theme', b.dataset.theme); applyTheme(b.dataset.theme); renderSettings(); }); });
   $$('#s-dock button').forEach(function (b) { b.addEventListener('click', function () { lsSet('wl.dock', b.dataset.dock); applyDock(b.dataset.dock); renderSettings(); }); });
   $('#btn-home').addEventListener('click', function () { go('all'); });
+  $$('#subtabs button').forEach(function (b) { b.addEventListener('click', function () { S.sub = b.dataset.sub; lsSet('wl.sub', S.sub); S.cat = null; S.status = 'all'; S.flag = null; render(); }); });
+  $$('#adddest button').forEach(function (b) { b.addEventListener('click', function () { A.dest = b.dataset.d; paintAdd(); addSearch($('#aq').value.trim()); }); });
   $$('#s-bview button').forEach(function (b) { b.addEventListener('click', function () { S.bview = b.dataset.v; lsSet('wl.bview', S.bview); render(); }); });
   $('#btn-x-xlsx').addEventListener('click', function () { exportAs('xlsx'); });
   $('#btn-x-csv').addEventListener('click', function () { exportAs('csv'); });

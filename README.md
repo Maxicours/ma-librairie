@@ -10,8 +10,8 @@ Ta liste reste **dans ton navigateur** : le dépôt GitHub ne contient que le co
 
 ## 2. Envoyer les fichiers
 1. Dans le dépôt vide : **uploading an existing file**.
-2. Glisse **tout le contenu** du dossier décompressé : `index.html`, `manifest.webmanifest`, `sw.js`, `.nojekyll` et le dossier `icons`.
-   (Les fichiers, pas le dossier parent. `index.html` doit être à la racine du dépôt.)
+2. Ouvre le dossier décompressé, sélectionne **tous les fichiers** (Ctrl+A) et glisse-les dans la page : `index.html`, `manifest.webmanifest`, `sw.js` et les 4 images `.png`. Il n'y a plus de sous-dossier.
+   (`index.html` doit être à la racine du dépôt.)
 3. **Commit changes**.
 
 ## 3. Activer GitHub Pages
@@ -38,3 +38,9 @@ Remplace les fichiers dans le dépôt (**Add file › Upload files**, même nom 
 - **Scanner un livre** : Ajouter › Livre › Scanner le code-barres (la page doit être en https, c'est le cas sur GitHub Pages).
 - **Sauvegarde** : Paramètres › Exporter (Excel ou CSV). À faire de temps en temps tant que la synchronisation n'est pas active : vider les données du navigateur efface la liste.
 - Ne mets jamais de mot de passe ni de clé secrète dans ces fichiers.
+
+## Vérifier que tout est en ligne
+Ouvre ces adresses (remplace par la tienne) : elles doivent toutes s'afficher, sans erreur 404.
+- `.../manifest.webmanifest`
+- `.../sw.js`
+- `.../icon-192.png` (le popcorn)
