@@ -246,6 +246,8 @@ h2.sec { margin: 0; font: 700 21px/1.2 var(--font); letter-spacing: -.02em; }
 /* Bibliothèque / envies */
 .subtabs { display: flex; gap: 6px; margin: 14px 0 4px; padding: 4px; border-radius: 16px; background: var(--surface-2); max-width: 460px; }
 .subtabs[hidden] { display: none; }
+.subtabs.kind { margin: 8px 0 4px; max-width: 360px; padding: 3px; border-radius: 14px; }
+.subtabs.kind button { padding: 8px 8px; font-size: 13px; }
 .subtabs button { flex: 1; border: 0; border-radius: 12px; padding: 11px 10px; background: transparent; color: var(--muted); font: 700 14px var(--font); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .subtabs button i { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(120, 110, 160, .18); }
 .subtabs button[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 2px 10px rgba(40, 30, 90, .16); }
@@ -729,6 +731,11 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       <button type="button" role="tab" data-sub="lib" aria-selected="true"><span>Ma bibliothèque</span> <i>0</i></button>
       <button type="button" role="tab" data-sub="wish" aria-selected="false"><span>Mes envies</span> <i>0</i></button>
     </div>
+    <div class="subtabs kind" id="kindtabs" role="tablist" aria-label="Romans ou BD" hidden>
+      <button type="button" role="tab" data-k="all" aria-selected="true"><span>Tous</span> <i>0</i></button>
+      <button type="button" role="tab" data-k="roman" aria-selected="false"><span>📖 Romans</span> <i>0</i></button>
+      <button type="button" role="tab" data-k="bd" aria-selected="false"><span>💬 BD</span> <i>0</i></button>
+    </div>
     <div class="search-row">
       <div class="search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -960,6 +967,14 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
         <textarea id="f-comment" class="auto" rows="4" maxlength="4000" placeholder="Ce que j’en ai pensé, un passage marquant, avec qui le revoir…"></textarea>
       </div>
 
+      <div class="field" id="f-fmt" hidden>
+        <span class="lbl">Format</span>
+        <div class="pills" id="f-fmt-btns">
+          <button class="pill" type="button" data-bd="0" aria-pressed="true"><span class="dot"></span>📖 Roman</button>
+          <button class="pill" type="button" data-bd="1" aria-pressed="false"><span class="dot"></span>💬 BD</button>
+        </div>
+      </div>
+
       <div class="field" id="f-bookx" hidden>
         <span class="lbl">Prêt et envie</span>
         <label class="chk" for="f-buy"><input type="checkbox" id="f-buy"> Dans mes envies : je ne l’ai pas encore</label>
@@ -1103,6 +1118,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
 
   // ---------- État ----------
   var S = { sort: (function () { try { return localStorage.getItem('wl.sort') || 'recent'; } catch (e) { return 'recent'; } })(), ideas: {}, flag: null, coll: null, renaming: false, bview: (function () { try { return localStorage.getItem('wl.bview') || 'shelf'; } catch (e) { return 'shelf'; } })(), items: [], status: 'all', type: 'all', cat: null, q: '', tab: 'list', col: null, assets: undefined, sample: undefined, loading: true };
+  S.bk = ['roman', 'bd'].indexOf(lsGet('wl.bk')) >= 0 ? lsGet('wl.bk') : 'all';
   (function () { var sv = {}; try { sv = JSON.parse(lsGet('wl.subs') || '{}') || {}; } catch (e) {} if (!sv.livre && lsGet('wl.sub') === 'wish') sv.livre = 'wish'; S.subs = { livre: sv.livre === 'wish' ? 'wish' : 'lib', jeu: sv.jeu === 'wish' ? 'wish' : 'lib' }; })();
   Object.defineProperty(S, 'sub', { get: function () { return S.subs[S.type] || 'lib'; }, set: function (v) { S.subs[S.type] = v; } });
   var D = { media: 'video', status: 'idle', kind: null, value: '', label: '', cat: null, groups: [], ctl: null, seq: 0, loadingMore: false, error: null };
@@ -1306,7 +1322,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       title: str(v.title + (v.subtitle ? ' : ' + v.subtitle : ''), 160), type: 'livre', year: toInt(String(v.publishedDate || '').slice(0, 4)),
       creator: (v.authors || []).slice(0, 3).join(', ').slice(0, 160), genres: mapBookCats(v.categories), synopsis: str(plain(v.description), 800),
       posterUrl: img ? String(img).replace(/^http:/, 'https:').replace('&edge=curl', '') : null, extId: 'gb:' + x.id,
-      pages: v.pageCount > 0 ? v.pageCount : null, publisher: str(v.publisher, 80), isbn: str(isbn, 20), rating: null
+      pages: v.pageCount > 0 ? v.pageCount : null, publisher: str(v.publisher, 80), isbn: str(isbn, 20), rating: null,
+      bd: /comic|graphic|bande|manga/i.test((v.categories || []).join(' ')) ? true : null
     };
   }
   function fromOL(d) {
@@ -1383,8 +1400,10 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   }
 
   // ---------- Rendu : ma liste ----------
+  function bkOk(i) { return S.type !== 'livre' || S.bk === 'all' || !!i.bd === (S.bk === 'bd'); }
   function matches(it) {
     if (S.type !== 'all' && it.type !== S.type) return false;
+    if (!bkOk(it)) return false;
     if (S.flag === 'loan' && !it.loanTo) return false;
     if (isOwn(S.type) && (S.sub === 'wish') !== !!it.buy) return false;
     if (S.cat && (it.categories || []).indexOf(S.cat) < 0) return false;
@@ -1425,7 +1444,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     $$('#s-bview button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.bview)); });
   }
   function renderCount() {
-    var pool = S.items.filter(function (i) { return S.type === 'all' || (i.type === S.type && (!isOwn(S.type) || (S.sub === 'wish') === !!i.buy)); });
+    var pool = S.items.filter(function (i) { return S.type === 'all' || (i.type === S.type && bkOk(i) && (!isOwn(S.type) || (S.sub === 'wish') === !!i.buy)); });
     var n = pool.length;
     var a = pool.filter(function (i) { return i.status === 'a_voir'; }).length;
     var e = pool.filter(function (i) { return i.status === 'en_cours'; }).length;
@@ -1437,7 +1456,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   }
   function renderFilters() {
     var counts = { all: S.items.length, a_voir: 0, en_cours: 0, vu: 0 };
-    S.items.forEach(function (i) { if ((S.type === 'all' || i.type === S.type) && (!isOwn(S.type) || (S.sub === 'wish') === !!i.buy) && counts[i.status] !== undefined) counts[i.status]++; });
+    S.items.forEach(function (i) { if ((S.type === 'all' || i.type === S.type) && bkOk(i) && (!isOwn(S.type) || (S.sub === 'wish') === !!i.buy) && counts[i.status] !== undefined) counts[i.status]++; });
     counts.all = counts.a_voir + counts.en_cours + counts.vu;
     var st = $('#f-status');
     st.replaceChildren();
@@ -1446,7 +1465,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       st.append(h('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.status === d[0]), onclick: function () { S.status = d[0]; render(); } }, d[1], h('i', { text: String(counts[d[0]]) })));
     });
     var cset = new Set();
-    S.items.forEach(function (i) { if ((S.type === 'all' || i.type === S.type) && (!isOwn(S.type) || (S.sub === 'wish') === !!i.buy)) (i.categories || []).forEach(function (c) { cset.add(c); }); });
+    S.items.forEach(function (i) { if ((S.type === 'all' || i.type === S.type) && bkOk(i) && (!isOwn(S.type) || (S.sub === 'wish') === !!i.buy)) (i.categories || []).forEach(function (c) { cset.add(c); }); });
     var cats = Array.from(cset).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
     if (S.cat && cats.indexOf(S.cat) < 0) S.cat = null;
     var box = $('#f-cats');
@@ -1460,6 +1479,12 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     st.hidden = isOwn(S.type) && S.sub === 'wish';
     var nLib = S.items.filter(function (i) { return i.type === S.type && !i.buy; }).length, nWish = S.items.filter(function (i) { return i.type === S.type && i.buy; }).length;
     $('#subtabs').hidden = !isOwn(S.type);
+    $('#kindtabs').hidden = S.type !== 'livre';
+    if (S.type === 'livre') {
+      var inSub = S.items.filter(function (i) { return i.type === 'livre' && (S.sub === 'wish') === !!i.buy; });
+      var kc = { all: inSub.length, roman: inSub.filter(function (i) { return !i.bd; }).length, bd: inSub.filter(function (i) { return i.bd; }).length };
+      $$('#kindtabs button').forEach(function (b) { b.setAttribute('aria-selected', String(S.bk === b.dataset.k)); b.querySelector('i').textContent = String(kc[b.dataset.k]); });
+    }
     $$('#subtabs button').forEach(function (b) {
       var w = b.dataset.sub === 'wish';
       b.setAttribute('aria-selected', String((S.sub === 'wish') === w));
@@ -1827,7 +1852,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       await put({
         id: newId(), title: rec.title, type: rec.type, status: 'a_voir', year: rec.year, creator: rec.creator || '', synopsis: rec.synopsis || '',
         categories: (rec.genres || []).slice(), season: rec.type === 'serie' ? (rec.seasons ? rec.seasons[0].n : 1) : null, episode: rec.type === 'serie' ? 0 : null,
-        runtime: rec.runtime || null, loanTo: '', loanSince: null, buy: isOwn(rec.type) && !!buy, platform: rec.type === 'jeu' ? ((rec.platforms || []).indexOf(lsGet('wl.lastplat')) >= 0 ? lsGet('wl.lastplat') : '') : '', collections: [], seasons: rec.seasons || null, page: rec.type === 'livre' ? 0 : null, pages: rec.pages || null, extId: rec.extId || null, publisher: rec.publisher || '', isbn: rec.isbn || '', rating: 0, comment: '', posterId: null, posterUrl: safePoster(rec.posterUrl), tmdbId: rec.tmdbId || null,
+        runtime: rec.runtime || null, loanTo: '', loanSince: null, buy: isOwn(rec.type) && !!buy, bd: rec.type === 'livre' && (rec.bd != null ? !!rec.bd : S.bk === 'bd'), platform: rec.type === 'jeu' ? ((rec.platforms || []).indexOf(lsGet('wl.lastplat')) >= 0 ? lsGet('wl.lastplat') : '') : '', collections: [], seasons: rec.seasons || null, page: rec.type === 'livre' ? 0 : null, pages: rec.pages || null, extId: rec.extId || null, publisher: rec.publisher || '', isbn: rec.isbn || '', rating: 0, comment: '', posterId: null, posterUrl: safePoster(rec.posterUrl), tmdbId: rec.tmdbId || null,
         example: false, createdAt: now, updatedAt: now, seenAt: null
       });
       toast('« ' + rec.title + ' » ajouté ' + (isOwn(rec.type) ? (buy ? 'à tes envies' : (rec.type === 'jeu' ? 'à tes jeux' : 'à ta bibliothèque')) : 'à voir'));
@@ -1895,13 +1920,13 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       page: it.page || 0, pages: it.pages || null, extId: it.extId || null, publisher: it.publisher || '', isbn: it.isbn || '',
       rating: it.rating || 0, cats: (it.categories || []).slice(), posterId: it.posterId || null, posterUrl: safePoster(it.posterUrl),
       pending: null, toDelete: [], seenAt: it.seenAt || null,
-      loanTo: it.loanTo || '', loanSince: it.loanSince || null, buy: !!it.buy, collections: (it.collections || []).slice(), runtime: it.runtime || null, platform: it.platform || ''
+      loanTo: it.loanTo || '', loanSince: it.loanSince || null, buy: !!it.buy, bd: !!it.bd, collections: (it.collections || []).slice(), runtime: it.runtime || null, platform: it.platform || ''
     } : {
       id: null, createdAt: Date.now(), example: false, type: pre ? pre.type : (S.type !== 'all' ? S.type : 'film'), status: 'a_voir', season: 1, episode: 0,
       seasons: pre ? validSeasons(pre.seasons) : null, tmdbId: pre ? pre.tmdbId || null : null, rating: 0, cats: pre ? pre.genres.slice() : [],
       page: 0, pages: pre ? pre.pages || null : null, extId: pre ? pre.extId || null : null, publisher: pre ? pre.publisher || '' : '', isbn: pre ? pre.isbn || '' : '',
       posterId: null, posterUrl: pre ? safePoster(pre.posterUrl) : null, pending: null, toDelete: [], seenAt: null,
-      loanTo: '', loanSince: null, buy: !!(pre && pre.buy), collections: S.tab === 'coll' && S.coll ? [S.coll] : [], runtime: pre ? pre.runtime || null : null, platform: pre && pre.platform ? pre.platform : ''
+      loanTo: '', loanSince: null, buy: !!(pre && pre.buy), bd: pre && pre.type === 'livre' ? (pre.bd != null ? !!pre.bd : S.bk === 'bd') : (!pre && S.type === 'livre' && S.bk === 'bd'), collections: S.tab === 'coll' && S.coll ? [S.coll] : [], runtime: pre ? pre.runtime || null : null, platform: pre && pre.platform ? pre.platform : ''
     };
     if (F.seasons && !F.episode) F.season = F.seasons[0].n;
     F.viewSeason = F.season;
@@ -2183,7 +2208,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
         season: isSerie ? F.season : null, episode: isSerie ? F.episode : null, seasons: isSerie ? F.seasons : null,
         page: F.type === 'livre' ? F.page || 0 : null, pages: F.type === 'livre' ? F.pages || null : null,
         extId: F.extId || null, publisher: F.publisher || '', isbn: F.isbn || '',
-        loanTo: isOwn(F.type) ? (F.loanTo || '').trim() : '', loanSince: isOwn(F.type) && (F.loanTo || '').trim() ? (F.loanSince || now) : null, buy: isOwn(F.type) && !!F.buy,
+        loanTo: isOwn(F.type) ? (F.loanTo || '').trim() : '', loanSince: isOwn(F.type) && (F.loanTo || '').trim() ? (F.loanSince || now) : null, buy: isOwn(F.type) && !!F.buy, bd: F.type === 'livre' && !!F.bd,
         platform: F.type === 'jeu' ? $('#f-platform').value.trim().slice(0, 60) : '',
         collections: F.collections.slice(), runtime: F.runtime || null,
         rating: F.rating || 0, comment: $('#f-comment').value.trim(),
@@ -2261,7 +2286,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       seasons: validSeasons(x.seasons),
       page: x.type === 'livre' ? Math.max(0, parseInt(x.page, 10) || 0) : null, pages: x.type === 'livre' ? n(x.pages) : null,
       extId: str(x.extId, 60) || null, publisher: str(x.publisher, 80), isbn: str(x.isbn, 20), rating: Math.min(5, Math.max(0, parseInt(x.rating, 10) || 0)), comment: str(x.comment, 4000),
-      loanTo: isOwn(x.type) ? str(x.loanTo, 80) : '', loanSince: isOwn(x.type) && str(x.loanTo, 80) ? n(x.loanSince) : null, buy: isOwn(x.type) && !!x.buy, platform: x.type === 'jeu' ? str(x.platform, 60) : '',
+      loanTo: isOwn(x.type) ? str(x.loanTo, 80) : '', loanSince: isOwn(x.type) && str(x.loanTo, 80) ? n(x.loanSince) : null, buy: isOwn(x.type) && !!x.buy, bd: x.type === 'livre' && !!x.bd, platform: x.type === 'jeu' ? str(x.platform, 60) : '',
       collections: Array.isArray(x.collections) ? x.collections.map(function (c) { return str(c, 40); }).filter(Boolean).slice(0, 20) : [], runtime: n(x.runtime),
       posterId: null, posterUrl: safePoster(x.posterUrl), tmdbId: n(x.tmdbId), example: !!x.example,
       createdAt: n(x.createdAt) || now, updatedAt: n(x.updatedAt) || now, seenAt: n(x.seenAt)
@@ -2408,15 +2433,15 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     document.body.append(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
-  var XH = ['Type', 'Titre', 'Auteur / Réalisateur', 'Année', 'Statut', 'Catégories', 'Note (sur 5)', 'Commentaire', 'Résumé', 'Saison', 'Épisode', 'Page actuelle', 'Pages', 'ISBN', 'Éditeur', 'Ajouté le', 'Terminé le', 'Prêté à', 'Prêté depuis', 'Envie (pas encore à moi)', 'Collections', 'Plateforme'];
-  var XW = [10, 34, 26, 8, 12, 28, 12, 50, 60, 8, 9, 12, 8, 16, 20, 12, 12, 18, 12, 10, 28, 18];
+  var XH = ['Type', 'Titre', 'Auteur / Réalisateur', 'Année', 'Statut', 'Catégories', 'Note (sur 5)', 'Commentaire', 'Résumé', 'Saison', 'Épisode', 'Page actuelle', 'Pages', 'ISBN', 'Éditeur', 'Ajouté le', 'Terminé le', 'Prêté à', 'Prêté depuis', 'Envie (pas encore à moi)', 'Collections', 'Plateforme', 'Format'];
+  var XW = [10, 34, 26, 8, 12, 28, 12, 50, 60, 8, 9, 12, 8, 16, 20, 12, 12, 18, 12, 10, 28, 18, 10];
   function exportRows(scope) {
     return S.items.filter(function (i) { return scope === 'all' || i.type === scope; }).sort(function (a, b) { return a.type.localeCompare(b.type) || a.title.localeCompare(b.title, 'fr'); }).map(function (i) {
       var L = stLabels(i.type);
       return [typeName(i.type), i.title, i.creator || '', i.year || '', L[i.status] || '', (i.categories || []).join(', '), i.rating || '', i.comment || '', i.synopsis || '',
         i.type === 'serie' ? i.season || '' : '', i.type === 'serie' ? i.episode || '' : '', i.type === 'livre' ? i.page || '' : '', i.type === 'livre' ? i.pages || '' : '', i.isbn || '', i.publisher || '',
         i.createdAt ? new Date(i.createdAt).toISOString().slice(0, 10) : '', i.status === 'vu' && i.seenAt ? new Date(i.seenAt).toISOString().slice(0, 10) : '',
-        i.loanTo || '', i.loanTo && i.loanSince ? new Date(i.loanSince).toISOString().slice(0, 10) : '', i.buy ? 'Oui' : '', (i.collections || []).join(', '), i.platform || ''];
+        i.loanTo || '', i.loanTo && i.loanSince ? new Date(i.loanSince).toISOString().slice(0, 10) : '', i.buy ? 'Oui' : '', (i.collections || []).join(', '), i.platform || '', i.type === 'livre' ? (i.bd ? 'BD' : 'Roman') : ''];
     });
   }
   function exportAs(kind) {
@@ -2447,6 +2472,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     ['loanTo', 'Prêté à', /\bprete|emprunt|loan|\blent\b/],
     ['buy', 'Envie (pas encore à moi)', /acheter|wishlist|buy|envie/],
     ['platform', 'Plateforme', /plateforme|platform|console/],
+    ['format', 'Format (BD / roman)', /^format$|^bd$|bande dessinee|type de livre/],
     ['collections', 'Collections', /collection|^listes?$/],
     ['publisher', 'Éditeur', /editeur|publisher|maison/],
     ['type', 'Type (livre / film / série)', /^type$|^support$|^media$/],
@@ -2517,6 +2543,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       have[k] = 1; if (isbn) have['i' + isbn] = 1;
       item.seenAt = item.status === 'vu' ? (dateFrom(get(r, 'doneDate')) || Date.now()) : null;
       item.platform = type === 'jeu' ? get(r, 'platform') : ''; item.loanTo = get(r, 'loanTo'); item.buy = /^(oui|yes|x|1|true)$/.test(norm(get(r, 'buy')));
+      item.bd = type === 'livre' && (/\b(bd|bande|comic|manga)/.test(norm(get(r, 'format'))) || (item.categories || []).some(function (c) { return /^(bd|bandes? dessinees?|comics?|manga)$/.test(norm(c)); }));
       item.collections = get(r, 'collections').split(/[,;|]/).map(function (c) { return c.trim(); }).filter(Boolean);
       out.push(item);
     });
@@ -2759,7 +2786,12 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function ymd(ts) { var d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function daysSince(ts) { return Math.max(0, Math.floor((Date.now() - ts) / 864e5)); }
   function sinceText(ts) { var d = daysSince(ts); return d === 0 ? 'depuis aujourd’hui' : d === 1 ? 'depuis hier' : d < 60 ? 'depuis ' + d + ' jours' : 'depuis ' + Math.round(d / 30) + ' mois'; }
+  function syncFmt() {
+    var box = $('#f-fmt'); box.hidden = !F || F.type !== 'livre';
+    $$('#f-fmt-btns button').forEach(function (b) { b.setAttribute('aria-pressed', String(!!F && (b.dataset.bd === '1') === !!F.bd)); });
+  }
   function syncBookX() {
+    syncFmt();
     var box = $('#f-bookx'); box.hidden = !isOwn(F.type);
     if (!isOwn(F.type)) return;
     $('#f-buy').checked = !!F.buy;
@@ -3235,6 +3267,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   $$('#s-theme button').forEach(function (b) { b.addEventListener('click', function () { lsSet('wl.theme', b.dataset.theme); applyTheme(b.dataset.theme); renderSettings(); }); });
   $$('#s-dock button').forEach(function (b) { b.addEventListener('click', function () { lsSet('wl.dock', b.dataset.dock); applyDock(b.dataset.dock); renderSettings(); }); });
   $('#btn-home').addEventListener('click', function () { go('all'); });
+  $$('#kindtabs button').forEach(function (b) { b.addEventListener('click', function () { S.bk = b.dataset.k; lsSet('wl.bk', S.bk); S.cat = null; S.status = 'all'; render(); }); });
+  $$('#f-fmt-btns button').forEach(function (b) { b.addEventListener('click', function () { if (!F) return; F.bd = b.dataset.bd === '1'; syncFmt(); }); });
   $$('#subtabs button').forEach(function (b) { b.addEventListener('click', function () { S.sub = b.dataset.sub; lsSet('wl.subs', JSON.stringify(S.subs)); S.cat = null; S.status = 'all'; S.flag = null; render(); }); });
   $$('#adddest button').forEach(function (b) { b.addEventListener('click', function () { A.dest = b.dataset.d; paintAdd(); addSearch($('#aq').value.trim()); }); });
   $$('#s-bview button').forEach(function (b) { b.addEventListener('click', function () { S.bview = b.dataset.v; lsSet('wl.bview', S.bview); render(); }); });
