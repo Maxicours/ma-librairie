@@ -2383,10 +2383,10 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     lsSet('wl.gbkey', v);
     try { await getJson('https://www.googleapis.com/books/v1/volumes?maxResults=1&q=test&key=' + encodeURIComponent(v)); nt.textContent = 'Clé enregistrée : Google Books fonctionne avec ta clé.'; }
     catch (e) { if (e && e.status === 400) { try { localStorage.removeItem('wl.gbkey'); } catch (x) {} nt.textContent = 'Cette clé est refusée. Vérifie qu’elle est complète et que « Books API » est activée.'; } else nt.textContent = 'Clé enregistrée, mais Google est injoignable pour l’instant.'; }
-    nt.hidden = false; $('#f-gb').value = '';
+    nt.hidden = false; $('#f-gb').value = lsGet('wl.gbkey') || '';
   }
   $('#btn-gb-save').addEventListener('click', saveGbKey);
-  $('#btn-gb-clear').addEventListener('click', function () { try { localStorage.removeItem('wl.gbkey'); } catch (e) {} $('#gb-note').textContent = 'Clé retirée.'; $('#gb-note').hidden = false; });
+  $('#btn-gb-clear').addEventListener('click', function () { try { localStorage.removeItem('wl.gbkey'); } catch (e) {} $('#f-gb').value = ''; $('#gb-note').textContent = 'Clé retirée.'; $('#gb-note').hidden = false; });
 
   // ---------- Exemples ----------
   async function addExamples() {
@@ -2831,6 +2831,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     $$('#s-dock button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.dock === dk)); });
     $('#set-tmdb').hidden = MODE !== 'site'; $('#set-rawg').hidden = MODE !== 'site'; $('#set-gb').hidden = MODE !== 'site'; $('#set-backup').hidden = MODE !== 'site'; paintBackupNote();
     $('#f-key').value = tmKey();
+    $('#f-rawg').value = lsGet('wl.rawg') || ''; $('#f-gb').value = lsGet('wl.gbkey') || '';
     var canDl = MODE === 'site';
     $('#x-btns').hidden = !canDl; $('#x-scope-row').hidden = !canDl;
     $('#x-intro').textContent = canDl ? 'Un fichier Excel (.xlsx) que tu peux ouvrir partout, un CSV, ou une sauvegarde complète (.json) pour tout retrouver à l’identique.'
@@ -3165,7 +3166,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     lsSet('wl.rawg', v);
     try { await rawgGet('/genres'); nt.textContent = 'Clé enregistrée. La recherche de jeux est active.'; }
     catch (e) { if (e && e.code === 'bad_key') { try { localStorage.removeItem('wl.rawg'); } catch (x) {} nt.textContent = 'Cette clé est refusée par RAWG. Vérifie qu’elle est complète.'; } else nt.textContent = 'Clé enregistrée, mais RAWG est injoignable pour l’instant.'; }
-    nt.hidden = false; $('#f-rawg').value = '';
+    nt.hidden = false; $('#f-rawg').value = lsGet('wl.rawg') || '';
   }
 
   // ---------- Couvertures manquantes (livres) ----------
@@ -3426,7 +3427,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     note('#cv-note', nC + ' couverture(s), ' + nS + ' résumé(s) et ' + nK + ' livre(s) classé(s) en catégories.' + (left ? ' ' + left + ' livre(s) restent incomplets (introuvables en ligne) : tu peux les compléter à la main.' : ' Tout est complet.') + (CV.blocked ? ' Google a limité les demandes : relance dans quelques minutes, il continuera avec les livres restants.' : ''));
   }
   $('#btn-rawg-save').addEventListener('click', saveRawgKey);
-  $('#btn-rawg-clear').addEventListener('click', function () { try { localStorage.removeItem('wl.rawg'); } catch (e) {} $('#rawg-note').textContent = 'Clé retirée.'; $('#rawg-note').hidden = false; });
+  $('#btn-rawg-clear').addEventListener('click', function () { try { localStorage.removeItem('wl.rawg'); } catch (e) {} $('#f-rawg').value = ''; $('#rawg-note').textContent = 'Clé retirée.'; $('#rawg-note').hidden = false; });
   $('#btn-covers').addEventListener('click', runCovers);
   $('#btn-covers-stop').addEventListener('click', function () { CV.stop = true; });
 
