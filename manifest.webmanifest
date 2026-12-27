@@ -37,5 +37,51 @@
       "text": "text",
       "url": "url"
     }
-  }
+  },
+  "shortcuts": [
+    {
+      "name": "Que choisir ce soir ?",
+      "short_name": "Ce soir",
+      "url": "./?tonight=1",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ajouter un livre",
+      "short_name": "+ Livre",
+      "url": "./?add=livre",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ajouter un film",
+      "short_name": "+ Film",
+      "url": "./?add=film",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Découvrir",
+      "short_name": "Découvrir",
+      "url": "./#decouvrir",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
 }
