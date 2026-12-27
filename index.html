@@ -365,6 +365,7 @@ h2.sec { margin: 0; font: 700 21px/1.2 var(--font); letter-spacing: -.02em; }
 .arow .btn { flex: none; }
 .addnote { color: var(--muted); font-size: 14px; margin: 8px 2px; }
 .dock .mob-only { display: flex; }
+@media (max-width: 899px) { .dock [data-nav="discover"] { order: 1; } .dock .addbtn { order: 2; } .dock .lb { font-size: 10px; } .dock button { padding-left: 0; padding-right: 0; } }
 @media (min-width: 900px) { .dock .mob-only { display: none; } }
 .dock .addbtn .ic { background: var(--accent); color: #fff !important; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; margin-top: -10px; box-shadow: 0 6px 16px rgba(110, 90, 220, .35); }
 .dock .addbtn .ic svg { width: 20px; height: 20px; stroke-width: 2.4; }
@@ -777,7 +778,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   <button type="button" data-nav="coll" class="desk-only"><span class="ic" data-ic="stack"></span><span class="lb">Collections</span><i class="ct"></i></button>
   <button type="button" data-nav="add" class="mob-only addbtn"><span class="ic" data-ic="plus"></span><span class="lb">Ajouter</span></button>
   <span class="dock-sep" aria-hidden="true"></span>
-  <button type="button" data-nav="discover" class="desk-only"><span class="ic" data-ic="compass"></span><span class="lb">Découvrir</span></button>
+  <button type="button" data-nav="discover"><span class="ic" data-ic="compass"></span><span class="lb">Découvrir</span></button>
   <button type="button" data-nav="stats" class="desk-only"><span class="ic" data-ic="chart"></span><span class="lb">Statistiques</span></button>
   <button type="button" data-nav="settings" class="desk-only"><span class="ic" data-ic="gear"></span><span class="lb">Paramètres</span></button>
 </nav>
@@ -838,7 +839,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   <section id="view-discover" hidden>
     <div class="lt"><h1>Découvrir</h1><p id="dsub">Cherchez un film ou une série, ou parcourez par catégorie.</p></div>
     <div class="seg" id="dmedia" role="group" aria-label="Type de recherche" style="margin-top:16px">
-      <button type="button" data-media="video">Films et séries</button>
+      <button type="button" data-media="film">Films</button>
+      <button type="button" data-media="serie">Séries</button>
       <button type="button" data-media="book">Livres</button>
       <button type="button" data-media="game" id="dmedia-game">Jeux</button>
     </div>
@@ -1245,7 +1247,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   S.bk = ['roman', 'bd'].indexOf(lsGet('wl.bk')) >= 0 ? lsGet('wl.bk') : 'all';
   (function () { var sv = {}; try { sv = JSON.parse(lsGet('wl.subs') || '{}') || {}; } catch (e) {} if (!sv.livre && lsGet('wl.sub') === 'wish') sv.livre = 'wish'; S.subs = { livre: sv.livre === 'wish' ? 'wish' : 'lib', jeu: sv.jeu === 'wish' ? 'wish' : 'lib' }; })();
   Object.defineProperty(S, 'sub', { get: function () { return S.subs[S.type] || 'lib'; }, set: function (v) { S.subs[S.type] = v; } });
-  var D = { view: (lsGet('wl.dview') === 'grid' ? 'grid' : 'swipe'), page: 1, noMore: false, gone: {}, media: 'video', status: 'idle', kind: null, value: '', label: '', cat: null, groups: [], ctl: null, seq: 0, loadingMore: false, error: null };
+  var D = { view: (lsGet('wl.dview') === 'grid' ? 'grid' : 'swipe'), page: 1, noMore: false, gone: {}, media: 'video', vt: 'film', status: 'idle', kind: null, value: '', label: '', cat: null, groups: [], ctl: null, seq: 0, loadingMore: false, error: null };
   var F = null;
   var lastFocus = null;
   var writeChain = Promise.resolve();
@@ -1657,6 +1659,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     return items.slice(0, 20);
   }
   async function bookSearch(kind, value, page) {
+    if (kind === 'trend') return [{ title: null, items: await catBooks(favBookCat(), page) }];
     if (kind === 'cat') return [{ title: null, items: await catBooks(value, page) }];
     if (kind === 'q') return [{ title: null, items: await smartBooks(value, page) }];
     return [{ title: null, items: [] }];
@@ -2055,7 +2058,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     var seq = ++D.seq;
     if (!more) {
       D.kind = kind; D.value = value; D.cat = kind === 'cat' ? value : null;
-      D.label = kind === 'cat' ? value : kind === 'trend' ? (D.media === 'game' ? 'Jeux du moment' : 'Tendances de la semaine') : 'Résultats pour « ' + value + ' »';
+      D.label = kind === 'cat' ? value : kind === 'trend' ? (D.media === 'game' ? 'Jeux du moment' : D.media === 'book' ? 'Livres pour toi' : D.vt === 'serie' ? 'Séries du moment' : 'Films du moment') : 'Résultats pour « ' + value + ' »';
       D.groups = []; D.status = 'loading'; D.page = 1; D.noMore = false;
     } else { D.loadingMore = true; }
     D.error = null;
@@ -2081,6 +2084,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
         groups = [{ title: null, items: (more ? D.groups[0].items : []).concat(fresh) }];
       }
       if (D.seq !== seq) return;
+      if (D.media === 'video' && D.vt) groups.forEach(function (g) { g.items = g.items.filter(function (r) { return r.type === D.vt; }); });
       D.groups = groups; D.status = 'done';
     } catch (e) {
       if (D.seq !== seq || (e && e.code === 'cancelled')) return;
@@ -2096,10 +2100,11 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     var pg = page || 1;
     if (kind === 'q') return [{ title: null, items: await smartVideo(value, pg) }];
     if (kind === 'trend') {
-      var t = await tm('/trending/all/week', { page: pg });
-      return [{ title: null, items: (t.results || []).map(function (x) { return fromTm(x); }).filter(Boolean).slice(0, 18) }];
+      var tt = await tm('/trending/' + (D.vt === 'serie' ? 'tv' : 'movie') + '/week', { page: pg });
+      return [{ title: null, items: (tt.results || []).map(function (x) { return fromTm(x, D.vt === 'serie' ? 'serie' : 'film'); }).filter(Boolean).slice(0, 20) }];
     }
     var ids = CATQ[value] || [null, null];
+    if (D.vt === 'serie') ids = [null, ids[1]]; else if (D.vt === 'film') ids = [ids[0], null];
     var base = { sort_by: 'popularity.desc', 'vote_count.gte': '300', include_adult: 'false', page: pg };
     var calls = [
       ids[0] ? tm('/discover/movie', Object.assign({ with_genres: ids[0] }, base)) : Promise.resolve(null),
@@ -2107,17 +2112,18 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     ];
     var res = await Promise.all(calls);
     var out = [];
-    if (res[0]) out.push({ title: 'Films', items: (res[0].results || []).map(function (x) { return fromTm(x, 'film'); }).filter(Boolean).slice(0, 12) });
-    if (res[1]) out.push({ title: 'Séries', items: (res[1].results || []).map(function (x) { return fromTm(x, 'serie'); }).filter(Boolean).slice(0, 12) });
+    if (res[0]) out.push({ title: null, items: (res[0].results || []).map(function (x) { return fromTm(x, 'film'); }).filter(Boolean).slice(0, 20) });
+    if (res[1]) out.push({ title: null, items: (res[1].results || []).map(function (x) { return fromTm(x, 'serie'); }).filter(Boolean).slice(0, 20) });
     return out;
   }
   function renderDiscover() {
-    $$('#dmedia button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.media === D.media)); });
+    $$('#dmedia button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.media === (D.media === 'video' ? D.vt : D.media))); });
     $('#dmedia-game').hidden = MODE !== 'site';
     $$('#dview button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.view === D.view)); });
     $('#dq').placeholder = D.media === 'book' ? 'Un titre, un auteur, un ISBN' : D.media === 'game' ? 'Le nom d’un jeu' : 'Un titre, un acteur, une ambiance';
     var cats = $('#dcats');
     cats.replaceChildren();
+    cats.append(dotChip('Toutes', 0, D.status !== 'idle' && D.kind === 'trend', function () { $('#dq').value = ''; runDiscover('trend', ''); }));
     (D.media === 'book' ? DBOOK : D.media === 'game' ? Object.keys(GSLUG) : CATS).forEach(function (c) {
       cats.append(dotChip(c, catHue(c), D.cat === c && D.status !== 'idle', function () { $('#dq').value = ''; runDiscover('cat', c); }));
     });
@@ -3776,7 +3782,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     if (k === 'settings' || k === 'stats') { setTab(k); return; }
     if (k === 'coll') { S.coll = null; S.renaming = false; setTab('coll'); return; }
     if (k === 'discover') {
-      if (S.tab !== 'discover' && (S.type === 'livre' || S.type === 'film' || S.type === 'serie')) { var m = S.type === 'livre' ? 'book' : 'video'; if (D.media !== m) { D.media = m; D.status = 'idle'; D.groups = []; $('#dq').value = ''; } }
+      if (S.tab !== 'discover' && (S.type === 'livre' || S.type === 'film' || S.type === 'serie')) { var m = S.type === 'livre' ? 'book' : 'video', vt2 = S.type === 'serie' ? 'serie' : 'film'; if (D.media !== m || (m === 'video' && D.vt !== vt2)) { D.media = m; if (m === 'video') D.vt = vt2; D.status = 'idle'; D.groups = []; $('#dq').value = ''; } }
       setTab('discover'); return;
     }
     S.type = k; S.cat = null; S.status = 'all'; S.flag = null; S.q = ''; $('#q').value = '';
@@ -3792,7 +3798,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function ensureTrending() {
     if (MODE !== 'site' || D.status !== 'idle') return;
     if (D.media === 'video' && tmKey()) runDiscover('trend', '');
-    else if (D.media === 'book') runDiscover('cat', favBookCat());
+    else if (D.media === 'book') runDiscover('trend', '');
     else if (D.media === 'game' && rawgKey()) runDiscover('trend', '');
   }
   window.addEventListener('hashchange', function () {
@@ -4034,9 +4040,10 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   });
   $$('#dmedia button').forEach(function (b) {
     b.addEventListener('click', function () {
-      if (D.media === b.dataset.media) return;
+      var sel = b.dataset.media, media = (sel === 'film' || sel === 'serie') ? 'video' : sel;
+      if (D.media === media && (media !== 'video' || D.vt === sel)) return;
       D.seq++; if (D.ctl) D.ctl.abort();
-      D.media = b.dataset.media; D.status = 'idle'; D.cat = null; D.groups = []; D.loadingMore = false;
+      D.media = media; if (media === 'video') D.vt = sel; D.status = 'idle'; D.cat = null; D.groups = []; D.loadingMore = false;
       $('#dq').value = '';
       render();
       ensureTrending();
