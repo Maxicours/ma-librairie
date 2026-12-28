@@ -514,6 +514,29 @@ h2.sec { font-size: 19px; }
 .dgrid { grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); gap: 18px 12px; }
 .dcard .poster { border-radius: 14px; }
 .chip { padding: 7px 14px; font-size: 13px; }
+.chips.wrap { flex-wrap: wrap; overflow: visible; gap: 6px; }
+.chips.wrap .chip { padding: 6px 11px; font-size: 12.5px; }
+.chips.wrap.clamp { max-height: 112px; overflow: hidden; }
+.chipmore { display: inline-flex; margin: 2px 0 4px; border: 0; background: none; color: var(--muted); font: 650 12.5px var(--font); padding: 6px 4px; cursor: pointer; }
+.taste { margin: 10px 2px 2px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.taste b { color: var(--fg); font-weight: 650; }
+.taste .tl { color: #1f9d63; } .taste .td { color: #d2455f; }
+.taste button { border: 0; background: none; color: var(--muted); font: 600 12px var(--font); text-decoration: underline; padding: 0 0 0 6px; cursor: pointer; }
+.dcx .glass.bl { top: 14px; left: 14px; right: auto; bottom: auto; color: #fff; background: rgba(31, 157, 99, .78); }
+.dcx .dwhy { display: block; font-size: 11.5px; color: #bfe9d3; margin-top: 2px; }
+.deckbtns button.love { color: #e0a300; width: 54px; height: 54px; font-size: 24px; }
+.deckbtns { gap: 10px; }
+.agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+.atile { position: relative; min-width: 0; }
+.atile .ap { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; border: 0; padding: 0; border-radius: 14px; overflow: hidden; background: var(--surface-2); cursor: pointer; }
+.atile .ap img, .atile .ap > * { width: 100%; height: 100%; object-fit: cover; display: block; }
+.atile .atadd { position: absolute; right: 6px; top: 6px; width: 34px; height: 34px; border-radius: 50%; border: 0; font: 700 20px/1 var(--font); background: var(--fg); color: var(--bg); box-shadow: 0 3px 10px rgba(0, 0, 0, .3); cursor: pointer; }
+.atile .atadd.done { background: #1f9d63; color: #fff; font-size: 16px; }
+.atile .atadd:disabled { opacity: 1; }
+.atile .att { margin-top: 6px; font: 650 12.5px/1.25 var(--font); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.atile .ats { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.amore { margin: 14px auto 6px; display: block; }
+
 .chips svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ===== Fiche : tout visible, sans descendre ===== */
@@ -828,7 +851,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     </div>
     <div class="fbar" id="fbar" hidden>
       <div class="chips" id="f-status" role="group" aria-label="Statut"></div>
-      <div class="chips" id="f-cats" role="group" aria-label="Type et catégories"></div>
+      <div class="chips wrap" id="f-cats" role="group" aria-label="Type et catégories"></div>
       <button id="btn-clear-ex" class="link-btn" type="button" hidden>Supprimer les exemples</button>
     </div>
     <main id="shelves"></main>
@@ -857,7 +880,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       <button class="btn primary" type="submit">Chercher</button>
     </form>
 
-    <div class="chips" id="dcats" style="margin-top:12px" role="group" aria-label="Catégories"></div>
+    <div class="chips wrap" id="dcats" style="margin-top:12px" role="group" aria-label="Catégories"></div>
+    <div class="taste" id="dtaste"></div>
     <p class="dnote" id="dnote"></p>
     <div id="dsetup"></div>
     <div id="dresults"></div>
@@ -1172,14 +1196,14 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
 (function () {
   'use strict';
 
-  var CATS = ['Action', 'Animation', 'Aventure', 'Comédie', 'Documentaire', 'Drame', 'Fantastique', 'Horreur', 'Policier', 'Romance', 'Science-fiction', 'Thriller'];
-  var HUES = { 'Action': 12, 'Animation': 282, 'Aventure': 152, 'Comédie': 40, 'Documentaire': 198, 'Drame': 338, 'Fantastique': 262, 'Horreur': 356, 'Policier': 218, 'Romance': 318, 'Science-fiction': 186, 'Thriller': 228 };
+  var CATS = ['Action', 'Animation', 'Aventure', 'Comédie', 'Documentaire', 'Drame', 'Fantastique', 'Horreur', 'Policier', 'Romance', 'Science-fiction', 'Thriller', 'Histoire', 'Guerre', 'Famille'];
+  var HUES = { 'Action': 12, 'Animation': 282, 'Aventure': 152, 'Comédie': 40, 'Documentaire': 198, 'Drame': 338, 'Fantastique': 262, 'Horreur': 356, 'Policier': 218, 'Romance': 318, 'Science-fiction': 186, 'Thriller': 228, 'Histoire': 28, 'Guerre': 100, 'Famille': 170, 'Manga': 300 };
   // Correspondance catégories <-> genres TMDB (films / séries)
-  var GMAP = { 28: ['Action'], 12: ['Aventure'], 16: ['Animation'], 35: ['Comédie'], 80: ['Policier'], 99: ['Documentaire'], 18: ['Drame'], 14: ['Fantastique'], 27: ['Horreur'], 10749: ['Romance'], 878: ['Science-fiction'], 53: ['Thriller'], 9648: ['Policier'], 10759: ['Action', 'Aventure'], 10765: ['Science-fiction', 'Fantastique'] };
-  var CATQ = { 'Action': [28, 10759], 'Animation': [16, 16], 'Aventure': [12, 10759], 'Comédie': [35, 35], 'Documentaire': [99, 99], 'Drame': [18, 18], 'Fantastique': [14, 10765], 'Horreur': [27, null], 'Policier': [80, 80], 'Romance': [10749, null], 'Science-fiction': [878, 10765], 'Thriller': [53, 9648] };
+  var GMAP = { 28: ['Action'], 12: ['Aventure'], 16: ['Animation'], 35: ['Comédie'], 80: ['Policier'], 99: ['Documentaire'], 18: ['Drame'], 14: ['Fantastique'], 27: ['Horreur'], 10749: ['Romance'], 878: ['Science-fiction'], 53: ['Thriller'], 9648: ['Policier'], 10759: ['Action', 'Aventure'], 10765: ['Science-fiction', 'Fantastique'], 36: ['Histoire'], 10752: ['Guerre'], 10768: ['Guerre', 'Histoire'], 10751: ['Famille'] };
+  var CATQ = { 'Action': [28, 10759], 'Animation': [16, 16], 'Aventure': [12, 10759], 'Comédie': [35, 35], 'Documentaire': [99, 99], 'Drame': [18, 18], 'Fantastique': [14, 10765], 'Horreur': [27, null], 'Policier': [80, 80], 'Romance': [10749, null], 'Science-fiction': [878, 10765], 'Thriller': [53, 9648], 'Histoire': [36, 10768], 'Guerre': [10752, 10768], 'Famille': [10751, 10751] };
 
   // Catégories de livres, sujets Google Books correspondants, et correspondance inverse
-  var BCATS = ['Roman', 'Policier', 'Thriller', 'Science-fiction', 'Fantasy', 'Romance', 'Horreur', 'Histoire', 'Biographie', 'Jeunesse', 'Bande dessinée', 'Développement personnel', 'Sciences', 'Poésie', 'Essai'];
+  var BCATS = ['Roman', 'Policier', 'Thriller', 'Science-fiction', 'Fantasy', 'Romance', 'Horreur', 'Histoire', 'Biographie', 'Jeunesse', 'Bande dessinée', 'Manga', 'Développement personnel', 'Sciences', 'Poésie', 'Essai'];
   var P1 = '14-18 · ', P2 = '39-45 · ';
   var BGROUPS = [
     { g: 'Genres', c: BCATS },
@@ -1191,8 +1215,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   var BHIST_ALL = BGROUPS.slice(1).reduce(function (a, g) { return a.concat(g.c); }, []);
   var BQ = { 'Seconde Guerre mondiale': 'seconde guerre mondiale', 'Première Guerre mondiale': 'première guerre mondiale 1914-1918', '39-45 · Bataille du Pacifique': 'bataille du Pacifique guerre 1941-1945', '39-45 · Camps de concentration': 'camps de concentration nazis', '39-45 · Résistance': 'résistance seconde guerre mondiale', '39-45 · Armes allemandes': 'armes allemandes seconde guerre mondiale Wehrmacht', '39-45 · Débarquement de Normandie': 'débarquement de Normandie 1944', '39-45 · Front de l’Est': 'front de l’Est 1941-1945 Stalingrad', '14-18 · Guerre des tranchées': 'guerre des tranchées 1914-1918', '14-18 · Verdun': 'bataille de Verdun 1916', 'Histoire de Belgique': 'histoire de Belgique' };
   var DBOOK = BCATS.concat(['Seconde Guerre mondiale', '39-45 · Bataille du Pacifique', '39-45 · Camps de concentration', '39-45 · Résistance', '39-45 · Armes allemandes', '39-45 · Débarquement de Normandie', '39-45 · Front de l’Est', 'Première Guerre mondiale', '14-18 · Guerre des tranchées', '14-18 · Verdun', 'Histoire de Belgique']);
-  var BSUBJ = { 'Roman': 'fiction', 'Policier': 'mystery', 'Thriller': 'thrillers', 'Science-fiction': 'science fiction', 'Fantasy': 'fantasy', 'Romance': 'romance', 'Horreur': 'horror', 'Histoire': 'history', 'Biographie': 'biography', 'Jeunesse': 'juvenile fiction', 'Bande dessinée': 'comics', 'Développement personnel': 'self-help', 'Sciences': 'science', 'Poésie': 'poetry', 'Essai': 'essays' };
-  var BMAP = [[/science fiction/i, 'Science-fiction'], [/fantasy/i, 'Fantasy'], [/thriller|suspense/i, 'Thriller'], [/mystery|detective|crime/i, 'Policier'], [/romance/i, 'Romance'], [/horror/i, 'Horreur'], [/biograph|memoir/i, 'Biographie'], [/histor/i, 'Histoire'], [/juvenile|young adult|children/i, 'Jeunesse'], [/comic|graphic novel/i, 'Bande dessinée'], [/self-help|self help|personal development/i, 'Développement personnel'], [/science|nature|technolog|mathemat/i, 'Sciences'], [/poetry/i, 'Poésie'], [/essay|philosoph|literary criticism/i, 'Essai'], [/fiction|literary|novel/i, 'Roman']];
+  var BSUBJ = { 'Roman': 'fiction', 'Policier': 'mystery', 'Thriller': 'thrillers', 'Science-fiction': 'science fiction', 'Fantasy': 'fantasy', 'Romance': 'romance', 'Horreur': 'horror', 'Histoire': 'history', 'Biographie': 'biography', 'Jeunesse': 'juvenile fiction', 'Bande dessinée': 'comics', 'Manga': 'manga', 'Développement personnel': 'self-help', 'Sciences': 'science', 'Poésie': 'poetry', 'Essai': 'essays' };
+  var BMAP = [[/science fiction/i, 'Science-fiction'], [/fantasy/i, 'Fantasy'], [/thriller|suspense/i, 'Thriller'], [/mystery|detective|crime/i, 'Policier'], [/romance/i, 'Romance'], [/horror/i, 'Horreur'], [/biograph|memoir/i, 'Biographie'], [/histor/i, 'Histoire'], [/juvenile|young adult|children/i, 'Jeunesse'], [/manga|shonen|shounen|seinen|shojo|shoujo/i, 'Manga'], [/comic|graphic novel/i, 'Bande dessinée'], [/self-help|self help|personal development/i, 'Développement personnel'], [/science|nature|technolog|mathemat/i, 'Sciences'], [/poetry/i, 'Poésie'], [/essay|philosoph|literary criticism/i, 'Essai'], [/fiction|literary|novel/i, 'Roman']];
 
   var ICONS = {
     home: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
@@ -1322,6 +1346,19 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   function posterImg(src, title) {
     if (!src) return fallbackCover(title);
     return h('img', { src: src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: function (e) { e.target.replaceWith(fallbackCover(title)); } });
+  }
+  var FOLD = {};
+  function chipFold(el) {
+    if (!el || !el.id) return;
+    var old = el.parentNode && el.parentNode.querySelector('.chipmore[data-for="' + el.id + '"]'); if (old) old.remove();
+    el.classList.remove('clamp');
+    requestAnimationFrame(function () {
+      if (!el.isConnected || el.scrollHeight <= 120) return;
+      var open = !!FOLD[el.id], n = el.children.length;
+      if (!open) el.classList.add('clamp');
+      var b = h('button', { class: 'chipmore', type: 'button', 'data-for': el.id, onclick: function () { FOLD[el.id] = !FOLD[el.id]; chipFold(el); } }, open ? 'Réduire ▴' : 'Tout afficher (' + n + ') ▾');
+      el.after(b);
+    });
   }
   function dotChip(label, hu, pressed, onclick) {
     var b = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(pressed), onclick: onclick }, hu != null ? h('span', { class: 'dot' }) : null, label);
@@ -1475,6 +1512,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     var t = ' ' + norm(String(title || '') + ' ' + String(text || '')).replace(/[^a-z0-9]+/g, ' ') + ' ', out = [];
     var w2 = /seconde guerre|deuxieme guerre|39 45| 1939 | 1940 | 1941 | 1942 | 1943 | 1944 | 1945 |nazi|hitler|wehrmacht|luftwaffe|waffen|shoah|holocauste|third reich|troisieme reich|debarquement|pacifique|stalingrad|auschwitz|gestapo|resistance et|maquis/.test(t);
     var w1 = /premiere guerre|grande guerre|14 18| 1914 | 1915 | 1916 | 1917 | 1918 |poilus?|tranchees?|verdun|chemin des dames|ypres|passchendaele/.test(t);
+    if (/\bmangas?\b|shonen|shounen|seinen|shojo|shoujo|\bisekai\b|\btomes? \d+ .*(?:japon|manga)/.test(t)) out.push('Manga');
     if (isBd || /bande dessinee|album bd|\bbd\b/.test(t)) out.push('Bande dessinée');
     if (/biographie|autobiograph|memoires de|vie de |sa vie/.test(t)) out.push('Biographie');
     if (/science fiction|space opera|galactique|extraterrestres?|vaisseau spatial|androides?/.test(t)) out.push('Science-fiction');
@@ -1795,6 +1833,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     var box = $('#f-cats');
     box.replaceChildren();
     cats.forEach(function (c) { box.append(dotChip(c, catHue(c), S.cat === c, function () { S.cat = S.cat === c ? null : c; render(); })); });
+    chipFold(box);
     var nLoan = S.items.filter(function (i) { return i.loanTo; }).length;
     if (isOwn(S.type) && S.sub === 'lib') {
       st.append(h('span', { class: 'sep' }));
@@ -2058,7 +2097,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     var seq = ++D.seq;
     if (!more) {
       D.kind = kind; D.value = value; D.cat = kind === 'cat' ? value : null;
-      D.label = kind === 'cat' ? value : kind === 'trend' ? (D.media === 'game' ? 'Jeux du moment' : D.media === 'book' ? 'Livres pour toi' : D.vt === 'serie' ? 'Séries du moment' : 'Films du moment') : 'Résultats pour « ' + value + ' »';
+      D.label = kind === 'foryou' ? '✨ Pour toi' : kind === 'cat' ? value : kind === 'trend' ? (D.media === 'game' ? 'Jeux du moment' : D.media === 'book' ? 'Livres pour toi' : D.vt === 'serie' ? 'Séries du moment' : 'Films du moment') : 'Résultats pour « ' + value + ' »';
       D.groups = []; D.status = 'loading'; D.page = 1; D.noMore = false;
     } else { D.loadingMore = true; }
     D.error = null;
@@ -2067,7 +2106,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       var groups;
       if (MODE === 'site') {
         var pgn = more ? (D.page || 1) + 1 : 1;
-        groups = D.media === 'book' ? await bookSearch(kind, value, pgn) : D.media === 'game' ? await gameDiscover(kind, value, pgn) : await siteSearch(kind, value, pgn);
+        groups = kind === 'foryou' ? await forYou(D.media, pgn) : D.media === 'book' ? await bookSearch(kind, value, pgn) : D.media === 'game' ? await gameDiscover(kind, value, pgn) : await siteSearch(kind, value, pgn);
         if (more) {
           var seenK = {}; D.groups.forEach(function (g) { g.items.forEach(function (i) { seenK[keyOf(i)] = 1; }); });
           var added = 0;
@@ -2123,10 +2162,12 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     $('#dq').placeholder = D.media === 'book' ? 'Un titre, un auteur, un ISBN' : D.media === 'game' ? 'Le nom d’un jeu' : 'Un titre, un acteur, une ambiance';
     var cats = $('#dcats');
     cats.replaceChildren();
+    cats.append(dotChip('✨ Pour toi', null, D.status !== 'idle' && D.kind === 'foryou', function () { $('#dq').value = ''; runDiscover('foryou', ''); }));
     cats.append(dotChip('Toutes', 0, D.status !== 'idle' && D.kind === 'trend', function () { $('#dq').value = ''; runDiscover('trend', ''); }));
     (D.media === 'book' ? DBOOK : D.media === 'game' ? Object.keys(GSLUG) : CATS).forEach(function (c) {
       cats.append(dotChip(c, catHue(c), D.cat === c && D.status !== 'idle', function () { $('#dq').value = ''; runDiscover('cat', c); }));
     });
+    chipFold(cats); renderTaste();
     $('#credit').hidden = MODE !== 'site' || D.media !== 'video';
     if (MODE === 'site' && D.media === 'game' && !rawgKey()) { $('#dsetup').replaceChildren(h('div', { class: 'setup' }, h('h2', { text: 'Active la recherche de jeux' }), h('p', { text: 'Il faut ta clé gratuite RAWG (une seule fois), à coller dans les paramètres.' }), h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: function () { setTab('settings'); } }, 'Ouvrir les paramètres')))); $('#dresults').replaceChildren(); return; }
     $('#btn-scan').hidden = MODE !== 'site' || D.media !== 'book';
@@ -2198,7 +2239,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       await put({
         id: nid, title: rec.title, type: rec.type, status: 'a_voir', year: rec.year, creator: rec.creator || '', synopsis: rec.synopsis || '',
         categories: (rec.genres || []).slice(), season: rec.type === 'serie' ? (rec.seasons ? rec.seasons[0].n : 1) : null, episode: rec.type === 'serie' ? 0 : null,
-        runtime: rec.runtime || null, loanTo: '', loanSince: null, buy: isOwn(rec.type) && !!buy, bd: rec.type === 'livre' && (rec.bd != null ? !!rec.bd : S.bk === 'bd'), platform: rec.type === 'jeu' ? ((rec.platforms || []).indexOf(lsGet('wl.lastplat')) >= 0 ? lsGet('wl.lastplat') : '') : '', collections: [], seasons: rec.seasons || null, page: rec.type === 'livre' ? 0 : null, pages: rec.pages || null, extId: rec.extId || null, publisher: rec.publisher || '', isbn: rec.isbn || '', rating: 0, comment: '', posterId: null, posterUrl: safePoster(rec.posterUrl), tmdbId: rec.tmdbId || null,
+        runtime: rec.runtime || null, loanTo: '', loanSince: null, buy: isOwn(rec.type) && !!buy, bd: rec.type === 'livre' && (rec.bd != null ? !!rec.bd : ((rec.genres || []).indexOf('Manga') >= 0 || S.bk === 'bd')), platform: rec.type === 'jeu' ? ((rec.platforms || []).indexOf(lsGet('wl.lastplat')) >= 0 ? lsGet('wl.lastplat') : '') : '', collections: [], seasons: rec.seasons || null, page: rec.type === 'livre' ? 0 : null, pages: rec.pages || null, extId: rec.extId || null, publisher: rec.publisher || '', isbn: rec.isbn || '', rating: 0, comment: '', posterId: null, posterUrl: safePoster(rec.posterUrl), tmdbId: rec.tmdbId || null,
         example: false, createdAt: now, updatedAt: now, seenAt: null
       });
       toast('« ' + rec.title + ' » ajouté ' + (isOwn(rec.type) ? (buy ? 'à tes envies' : (rec.type === 'jeu' ? 'à tes jeux' : 'à ta bibliothèque')) : 'à voir'));
@@ -2305,30 +2346,97 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     return fn().then(function (v) { if (v && (!Array.isArray(v) || v.length)) { QCACHE.set(key, { t: Date.now(), v: v }); if (QCACHE.size > 80) QCACHE.delete(QCACHE.keys().next().value); } return v; });
   }
 
+  // ---------- Goûts appris ----------
+  var TASTE = (function () { try { var t = JSON.parse(lsGet('wl.taste') || 'null'); if (t && t.g && t.n) { t.c = t.c || {}; return t; } } catch (e) {} return { g: { video: {}, book: {}, game: {} }, c: {}, n: { video: 0, book: 0, game: 0 } }; })();
+  function tasteSave() { var ks = Object.keys(TASTE.c); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(function (k) { delete TASTE.c[k]; }); lsSet('wl.taste', JSON.stringify(TASTE)); }
+  function tMedia(r) { return r.type === 'livre' ? 'book' : r.type === 'jeu' ? 'game' : 'video'; }
+  function tasteLearn(r, w) {
+    var m = tMedia(r), g = TASTE.g[m] || (TASTE.g[m] = {});
+    (r.genres || []).forEach(function (c) { g[c] = Math.round(((g[c] || 0) * 0.98 + w) * 100) / 100; });
+    String(r.creator || '').split(/,\s*/).slice(0, 2).filter(Boolean).forEach(function (n) { var k = m + ':' + norm(n); TASTE.c[k] = Math.round(((TASTE.c[k] || 0) + w * 0.6) * 100) / 100; });
+    TASTE.n[m] = Math.max(0, (TASTE.n[m] || 0) + (w > 0 ? 1 : w < 0 ? 1 : 0)); tasteSave();
+  }
+  function tasteMap(m) {
+    var out = {}, g = TASTE.g[m] || {};
+    Object.keys(g).forEach(function (k) { out[k] = g[k]; });
+    S.items.forEach(function (i) { if (tMedia(i) !== m) return; var w = i.rating >= 4 ? 3 : (i.rating > 0 && i.rating <= 2) ? -2 : 1; (i.categories || []).forEach(function (c) { out[c] = (out[c] || 0) + w * 0.5; }); });
+    return out;
+  }
+  function tasteReady(m) { return (TASTE.n[m] || 0) >= 4; }
+  function tasteScore(r, map) {
+    var gs = r.genres || [], s = 0;
+    gs.forEach(function (c) { s += map[c] || 0; });
+    if (gs.length) s /= Math.sqrt(gs.length);
+    String(r.creator || '').split(/,\s*/).slice(0, 2).forEach(function (n) { s += TASTE.c[tMedia(r) + ':' + norm(n)] || 0; });
+    return s;
+  }
+  function tastePct(s) { return Math.round(100 / (1 + Math.exp(-s / 4))); }
+  function tasteWhy(r, map) {
+    var best = null; (r.genres || []).forEach(function (c) { if ((map[c] || 0) > 1.5 && (!best || map[c] > map[best])) best = c; });
+    return best ? 'Parce que tu aimes : ' + best : '';
+  }
+  function topGenres(m, k) {
+    var map = tasteMap(m), pool = m === 'video' ? CATS : m === 'book' ? DBOOK.filter(function (c) { return !/^(39-45|14-18) · /.test(c); }) : Object.keys(GSLUG);
+    return pool.filter(function (c) { return map[c] > 1; }).sort(function (a, z) { return map[z] - map[a]; }).slice(0, k);
+  }
+  async function forYou(media, pg) {
+    var tops = topGenres(media, 3), fn = media === 'book' ? bookSearch : media === 'game' ? gameDiscover : siteSearch;
+    if (!tops.length) return fn('trend', '', pg);
+    var res = await Promise.all(tops.map(function (c) { return fn('cat', c, pg).catch(function () { return null; }); }));
+    var cols = res.filter(Boolean).map(function (gs) { return gs.reduce(function (a, g) { return a.concat(g.items); }, []); }), out = [], seen = {}, i = 0, more = true;
+    if (!cols.length) throw { code: 'error' };
+    while (more) { more = false; cols.forEach(function (c) { if (i < c.length) { more = true; var k = keyOf(c[i]); if (!seen[k]) { seen[k] = 1; out.push(c[i]); } } }); i++; }
+    return [{ title: null, items: out }];
+  }
+  function renderTaste() {
+    var el = $('#dtaste'); if (!el) return;
+    var m = D.media, map = tasteMap(m), keys = Object.keys(map);
+    el.replaceChildren();
+    if (!tasteReady(m)) { el.append(document.createTextNode('✨ Swipe quelques titres : l’appli apprend ce que tu aimes et te propose de mieux en mieux.')); return; }
+    var like = keys.filter(function (k) { return map[k] > 1; }).sort(function (a, z) { return map[z] - map[a]; }).slice(0, 4);
+    var no = keys.filter(function (k) { return map[k] < -1; }).sort(function (a, z) { return map[a] - map[z]; }).slice(0, 3);
+    el.append(document.createTextNode('✨ '));
+    if (like.length) el.append(h('b', { class: 'tl', text: 'Tu aimes : ' }), document.createTextNode(like.join(', ')));
+    if (no.length) el.append(document.createTextNode(like.length ? ' · ' : ''), h('b', { class: 'td', text: 'Tu évites : ' }), document.createTextNode(no.join(', ')));
+    if (!like.length && !no.length) el.append(document.createTextNode('Je commence à te connaître, continue de swiper.'));
+    var rb = h('button', { type: 'button' }, 'Remettre à zéro');
+    rb.addEventListener('click', function () {
+      if (rb.dataset.sure) { TASTE.g[m] = {}; TASTE.n[m] = 0; Object.keys(TASTE.c).forEach(function (k) { if (k.indexOf(m + ':') === 0) delete TASTE.c[k]; }); tasteSave(); renderDiscover(); }
+      else { rb.dataset.sure = '1'; rb.textContent = 'Confirmer ?'; }
+    });
+    el.append(rb);
+  }
+
   // ---------- Découvrir : swipe ----------
   var SK = (function () { try { return new Set(JSON.parse(lsGet('wl.skip') || '[]')); } catch (e) { return new Set(); } })();
   function skipSave() { var a = Array.from(SK); if (a.length > 4000) a = a.slice(-4000); lsSet('wl.skip', JSON.stringify(a)); }
   function deckList() {
     var cols = D.groups.map(function (g) { return g.items.filter(function (r) { return !inList(r) && !SK.has(keyOf(r)) && !D.gone[keyOf(r)]; }); }), out = [], i = 0, more = true;
     while (more) { more = false; cols.forEach(function (c) { if (i < c.length) { out.push(c[i]); more = true; } }); i++; }
+    if (D.kind !== 'q' && tasteReady(D.media)) {
+      var map = tasteMap(D.media);
+      out.forEach(function (r, ix) { r._ts = tasteScore(r, map) - ix * 0.02; });
+      out.sort(function (a, z) { return z._ts - a._ts; });
+    }
     return out;
   }
-  function deckAct(dir) {
+  function deckAct(dir, love) {
     var top = $('#deckbox .dcx.d0'); if (!top) return;
     var r = top._rec; top.style.transition = 'transform .3s ease-in, opacity .3s'; top.style.transform = 'translate(' + (dir * window.innerWidth) + 'px,-40px) rotate(' + (dir * 24) + 'deg)'; top.style.opacity = '0';
     D.gone[keyOf(r)] = 1;
-    setTimeout(function () { if (dir > 0) deckAdd(r); else deckSkip(r); }, 240);
+    setTimeout(function () { if (dir > 0) deckAdd(r, love ? 4 : 2); else deckSkip(r); }, 240);
   }
-  async function deckAdd(r) {
+  async function deckAdd(r, w) {
     var id = await quickAdd(r, null, true);
-    if (id) { D.last = { add: true, id: id, r: r }; toast('« ' + r.title + ' » ajouté à ta liste', 'Annuler', deckUndo); }
+    if (id) { tasteLearn(r, w || 2); D.last = { add: true, id: id, r: r, w: w || 2 }; toast(w >= 4 ? '★ Coup de cœur : « ' + r.title + ' » ajouté' : '« ' + r.title + ' » ajouté à ta liste', 'Annuler', deckUndo); }
     else { delete D.gone[keyOf(r)]; }
     paintDeck();
   }
-  function deckSkip(r) { SK.add(keyOf(r)); skipSave(); D.last = { skip: true, r: r }; paintDeck(); }
+  function deckSkip(r) { SK.add(keyOf(r)); skipSave(); tasteLearn(r, -1); D.last = { skip: true, r: r, w: -1 }; paintDeck(); }
   async function deckUndo() {
     var l = D.last; if (!l) return; D.last = null;
     delete D.gone[keyOf(l.r)];
+    tasteLearn(l.r, -(l.w || 0)); TASTE.n[tMedia(l.r)] = Math.max(0, (TASTE.n[tMedia(l.r)] || 0) - 2); tasteSave();
     if (l.add) await remove(l.id);
     else { SK.delete(keyOf(l.r)); skipSave(); }
     paintDeck();
@@ -2337,8 +2445,9 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     var card = h('div', { class: 'dcx d' + depth },
       h('div', { class: 'pimg' }, posterImg(safePoster(r.posterUrl), r.title)),
       r.rating ? h('span', { class: 'glass br', text: '★ ' + r.rating.toFixed(1) }) : null,
+      (D._map && tasteReady(tMedia(r))) ? h('span', { class: 'glass bl', text: tastePct(tasteScore(r, D._map)) + ' % pour toi' }) : null,
       h('div', { class: 'dinfo' }, h('div', { class: 'dkind', text: typeName(r.type) + (r.year ? ' · ' + r.year : '') }), h('b', { text: r.title }),
-        h('span', { class: 'dmeta', text: [r.creator, (r.genres || []).slice(0, 2).join(', ')].filter(Boolean).join(' · ') }), r.synopsis ? h('p', { text: r.synopsis }) : null),
+        h('span', { class: 'dmeta', text: [r.creator, (r.genres || []).slice(0, 2).join(', ')].filter(Boolean).join(' · ') }), (D._map && tasteReady(tMedia(r)) && tasteWhy(r, D._map)) ? h('span', { class: 'dwhy', text: tasteWhy(r, D._map) }) : null, r.synopsis ? h('p', { text: r.synopsis }) : null),
       h('span', { class: 'dbadge yes', text: 'ENVIE' }), h('span', { class: 'dbadge no', text: 'PASSER' }));
     card._rec = r;
     if (depth === 0) {
@@ -2360,6 +2469,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   }
   function paintDeck() {
     var box = $('#deckbox'); if (!box) return; box.replaceChildren();
+    D._map = tasteReady(D.media) ? tasteMap(D.media) : null; renderTaste();
     var list = deckList();
     if (!list.length) {
       box.append(h('div', { class: 'deckend' }, h('h3', { text: D.loadingMore ? 'Chargement…' : 'Tu as tout vu ici' }),
@@ -2375,8 +2485,9 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       h('button', { class: 'no', type: 'button', 'aria-label': 'Passer', onclick: function () { deckAct(-1); } }, '✕'),
       h('button', { class: 'sm', type: 'button', 'aria-label': 'Annuler le dernier choix', disabled: !D.last, onclick: deckUndo }, '↩'),
       h('button', { class: 'sm', type: 'button', 'aria-label': 'Voir les détails', onclick: function () { var t = $('#deckbox .dcx.d0'); if (t) openFrom(t, null, t._rec); } }, 'ⓘ'),
+      h('button', { class: 'love', type: 'button', 'aria-label': 'Coup de cœur', title: 'Coup de cœur : j’adore, propose-m’en plus comme ça', onclick: function () { deckAct(1, true); } }, '★'),
       h('button', { class: 'yes', type: 'button', 'aria-label': 'Ajouter à mes envies', onclick: function () { deckAct(1); } }, '♥')),
-      h('p', { class: 'deckhint', text: 'Glisse à droite pour l’ajouter à ta liste, à gauche pour passer.' }));
+      h('p', { class: 'deckhint', text: 'Droite = envie · gauche = passer · ★ = coup de cœur. Plus tu swipes, mieux je cible tes goûts.' }));
   }
   $$('#dview button').forEach(function (b) { b.addEventListener('click', function () { D.view = b.dataset.view; lsSet('wl.dview', D.view); renderDiscover(); }); });
   document.addEventListener('keydown', function (e) {
@@ -3797,7 +3908,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   }
   function ensureTrending() {
     if (MODE !== 'site' || D.status !== 'idle') return;
-    if (D.media === 'video' && tmKey()) runDiscover('trend', '');
+    if (tasteReady(D.media) && (D.media === 'book' || (D.media === 'video' && tmKey()) || (D.media === 'game' && rawgKey()))) runDiscover('foryou', '');
+    else if (D.media === 'video' && tmKey()) runDiscover('trend', '');
     else if (D.media === 'book') runDiscover('trend', '');
     else if (D.media === 'game' && rawgKey()) runDiscover('trend', '');
   }
@@ -3814,7 +3926,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   $('#btn-clear-ex').addEventListener('click', removeExamples);
   $('#q').addEventListener('input', function (e) { S.q = e.target.value.trim(); render(); });
   // ---------- Ajout rapide ----------
-  var A = { type: 'film', seq: 0, t: 0, added: 0, lastType: null, lastWish: false };
+  var A = { type: 'film', seq: 0, t: 0, added: 0, lastType: null, lastWish: false, page: 1, seen: {}, more: false, q: '' };
   var ADD_HINT = { film: 'Titre du film…', serie: 'Titre de la série…', livre: 'Titre, auteur ou ISBN…', jeu: 'Nom du jeu…' };
   function openAdd(type, dest) {
     lastFocus = document.activeElement;
@@ -3858,9 +3970,9 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     closeAdd(); openSheet(null);
     if (F) { F.type = t; F.buy = isOwn(t) && A.dest === 'wish'; if (t === 'film' && F.status === 'en_cours') F.status = 'a_voir'; syncForm(); if (q && !/^[\d\s-]+$/.test(q)) $('#f-title').value = q; }
   }
-  async function addSearch(q) {
-    var box = $('#addres'), seq = ++A.seq, media = A.type === 'livre' ? 'book' : A.type === 'jeu' ? 'game' : 'video';
-    box.replaceChildren();
+  async function addSearch(q, more) {
+    var box = $('#addres'), seq = more ? A.seq : ++A.seq, media = A.type === 'livre' ? 'book' : A.type === 'jeu' ? 'game' : 'video';
+    if (!more) { box.replaceChildren(); A.page = 1; A.seen = {}; A.more = false; A.q = q; }
     if (q.length < 2) {
       box.append(h('p', { class: 'addnote', text: A.type === 'jeu' ? 'Tape le nom du jeu : l’image et les infos se remplissent toutes seules.' : A.type === 'livre' ? 'Tape un titre ou un auteur, scanne le code-barres, ou saisis le livre à la main.' : 'Tape le nom ' + (A.type === 'serie' ? 'de la série' : 'du film') + ' : l’affiche et les infos se remplissent toutes seules.' }));
       return;
@@ -3874,30 +3986,41 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       box.append(h('p', { class: 'addnote', text: 'Pour chercher des jeux, il faut d’abord ta clé RAWG gratuite (une seule fois).' }), h('button', { class: 'btn', type: 'button', onclick: function () { closeAdd(); setTab('settings'); } }, 'Ouvrir les paramètres'));
       return;
     }
-    box.append(h('p', { class: 'addnote', text: 'Recherche…' }));
+    var pg = more ? ++A.page : 1;
+    if (!more) box.append(h('p', { class: 'addnote', text: 'Recherche…' }));
     var items = [];
     try {
       if (MODE === 'site') {
-        if (media === 'game') items = await gameSearch(q);
-        else { var g = media === 'book' ? await bookSearch('q', q) : await siteSearch('q', q); items = g[0] ? g[0].items : []; }
+        if (media === 'game') items = await gameSearch(q, pg);
+        else { var g = media === 'book' ? await bookSearch('q', q, pg) : await siteSearch('q', q, pg); items = g[0] ? g[0].items : []; }
       } else {
         if (!S.sample) throw { code: 'error' };
         if (D.media !== media) { D.media = media; D.status = 'idle'; D.groups = []; }
         items = cleanApp(await S.sample.json(appPrompt('q', q)));
       }
-    } catch (e) { if (seq !== A.seq) return; box.replaceChildren(h('p', { class: 'addnote', text: errorCopy((e && e.code) || 'error') + ' Tu peux aussi saisir à la main.' })); return; }
+    } catch (e) { if (seq !== A.seq) return; if (more) { A.page--; var mb = box.querySelector('.amore'); if (mb) { mb.disabled = false; mb.textContent = 'Réessayer'; } return; } box.replaceChildren(h('p', { class: 'addnote', text: errorCopy((e && e.code) || 'error') + ' Tu peux aussi saisir à la main.' })); return; }
     if (seq !== A.seq) return;
+    var rawN = items.length;
     if (media === 'video') items = items.filter(function (r) { return r.type === A.type; });
-    box.replaceChildren();
-    if (!items.length) { box.append(h('p', { class: 'addnote', text: 'Aucun résultat. Essaie un autre titre, ou saisis-le à la main.' })); return; }
-    items.slice(0, 12).forEach(function (r) {
-      var inl = inList(r), wishy = isOwn(r.type) && A.dest === 'wish', edit = function () { closeAdd(); openSheet(null, wishy ? Object.assign({}, r, { buy: true }) : r); };
-      box.append(h('div', { class: 'arow' },
-        h('button', { class: 'ap', type: 'button', 'aria-label': 'Voir ' + r.title, onclick: edit }, posterImg(safePoster(r.posterUrl), r.title)),
-        h('button', { class: 'at', type: 'button', onclick: edit }, h('b', { text: r.title }), h('span', { text: [r.type === 'livre' ? r.creator : null, r.type === 'jeu' ? (r.platforms || []).slice(0, 3).join(', ') : null, r.year, (r.genres || []).slice(0, 2).join(', ')].filter(Boolean).join(' · ') })),
-        inl ? h('button', { class: 'btn small', type: 'button', disabled: true }, 'Dans ma liste')
-            : h('button', { class: 'btn small primary', type: 'button', onclick: async function (e) { var b = e.currentTarget; var nid = await quickAdd(r, b, wishy); if (nid) { b.textContent = 'Ajouté ✓'; A.added++; A.lastType = r.type; A.lastWish = wishy; paintDone(); } } }, isOwn(r.type) ? (wishy ? '+ Envie' : (r.type === 'jeu' ? '+ Mes jeux' : '+ Biblio')) : '+ À voir')));
-    });
+    var fresh = items.filter(function (r) { var k = keyOf(r); if (A.seen[k]) return false; A.seen[k] = 1; return true; });
+    A.more = MODE === 'site' && rawN > 0 && pg < 10;
+    if (!fresh.length && A.more) return addSearch(q, true);
+    var old = box.querySelector('.amore'); if (old) old.remove();
+    if (!more) box.replaceChildren();
+    if (!fresh.length && !more) { box.append(h('p', { class: 'addnote', text: 'Aucun résultat. Essaie un autre titre, ou saisis-le à la main.' })); return; }
+    var grid = box.querySelector('.agrid');
+    if (!grid) { grid = h('div', { class: 'agrid' }); box.append(grid); }
+    fresh.forEach(function (r) { grid.append(addTile(r)); });
+    if (A.more) box.append(h('button', { class: 'btn amore', type: 'button', onclick: function (e) { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Chargement…'; addSearch(q, true); } }, 'Voir plus de résultats'));
+  }
+  function addTile(r) {
+    var wishy = isOwn(r.type) && A.dest === 'wish', inl = inList(r), edit = function () { closeAdd(); openSheet(null, wishy ? Object.assign({}, r, { buy: true }) : r); };
+    var btn = inl ? h('button', { class: 'atadd done', type: 'button', disabled: true, 'aria-label': 'Déjà dans ma liste' }, '✓')
+      : h('button', { class: 'atadd', type: 'button', 'aria-label': 'Ajouter ' + r.title, onclick: async function (e) { var b = e.currentTarget; var nid = await quickAdd(r, b, wishy); if (nid) { b.textContent = '✓'; b.classList.add('done'); A.added++; A.lastType = r.type; A.lastWish = wishy; paintDone(); } else { b.disabled = false; b.textContent = '+'; } } }, '+');
+    var sub = [r.type === 'livre' ? r.creator : null, r.type === 'jeu' ? (r.platforms || []).slice(0, 2).join(', ') : null, r.year].filter(Boolean).join(' · ');
+    return h('div', { class: 'atile' },
+      h('button', { class: 'ap', type: 'button', 'aria-label': 'Voir ' + r.title, onclick: edit }, posterImg(safePoster(r.posterUrl), r.title)), btn,
+      h('div', { class: 'att', text: r.title }), h('div', { class: 'ats', text: sub }));
   }
   $('#add-close').addEventListener('click', function () { closeAdd(); });
   $('#addov').addEventListener('click', function (e) { if (e.target === $('#addov')) closeAdd(); });
