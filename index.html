@@ -140,6 +140,12 @@ button { cursor: pointer; }
 
 /* Recherche + puces */
 .search-row { display: flex; gap: 8px; margin-top: 16px; }
+.search-row.lrow { flex-wrap: wrap; }
+.search-row.lrow .search { flex: 1 1 100%; }
+.search-row.lrow .sortsel { flex: 1 1 auto; min-width: 0; }
+.search-row.lrow .vtoggle { flex: 1 1 auto; align-self: stretch; }
+.search-row.lrow .vtoggle button { flex: 1; }
+@media (min-width: 900px) { .search-row.lrow { flex-wrap: nowrap; } .search-row.lrow .search { flex: 1 1 260px; } .search-row.lrow .sortsel, .search-row.lrow .vtoggle { flex: none; } }
 .scanov { position: fixed; inset: 0; z-index: 300; background: rgba(20,18,30,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; }
 .scanov[hidden] { display: none; }
 .covpanel { width: min(96vw, 640px); max-height: 92vh; overflow: auto; background: var(--surface); color: var(--fg); border-radius: 24px; padding: 18px; }
@@ -859,7 +865,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       <button type="button" role="tab" data-k="roman" aria-selected="false"><span>📖 Romans</span> <i>0</i></button>
       <button type="button" role="tab" data-k="bd" aria-selected="false"><span>💬 BD</span> <i>0</i></button>
     </div>
-    <div class="search-row">
+    <div class="search-row lrow">
       <div class="search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Rechercher dans ma bibliothèque" aria-label="Rechercher dans ma bibliothèque" autocomplete="off">
@@ -873,7 +879,7 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       </div>
     </div>
     <div class="fbar" id="fbar" hidden>
-      <div class="chips" id="f-status" role="group" aria-label="Statut"></div>
+      <div class="chips wrap" id="f-status" role="group" aria-label="Statut"></div>
       <div class="chips wrap" id="f-cats" role="group" aria-label="Type et catégories"></div>
       <button id="btn-clear-ex" class="link-btn" type="button" hidden>Supprimer les exemples</button>
     </div>
