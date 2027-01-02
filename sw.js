@@ -2,7 +2,7 @@
    - L'appli (page, icônes) est mise en cache et se met à jour toute seule.
    - Les affiches déjà vues sont gardées.
    - Les recherches (TMDB, Google Books, Open Library) ne sont jamais mises en cache. */
-const VERSION = 'v15';
+const VERSION = 'v16';
 const SHELL = 'ml-shell-' + VERSION;
 const IMGS = 'ml-img-' + VERSION;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];

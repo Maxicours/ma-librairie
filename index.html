@@ -1717,8 +1717,8 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     };
   }
   async function getJson(url) {
-    var r;
-    try { r = await fetch(url); } catch (e) { throw { code: 'network' }; }
+    var r, ctl = window.AbortController ? new AbortController() : null, to = ctl ? setTimeout(function () { ctl.abort(); }, 9000) : 0;
+    try { r = await fetch(url, ctl ? { signal: ctl.signal } : undefined); } catch (e) { throw { code: 'network' }; } finally { if (to) clearTimeout(to); }
     if (!r.ok) throw { code: 'http', status: r.status };
     return r.json();
   }
@@ -3649,17 +3649,19 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
     if (f === 1 && (a.length > 1 || authOk)) return 2 + (authOk ? 1 : 0);
     return f >= 0.6 && authOk && wantAuthor ? 1 + f : 0;
   }
-  function probeImg(url, minW) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im.naturalWidth >= (minW || 60) && im.naturalHeight >= 80); }; im.onerror = function () { ok(false); }; im.src = url; }); }
+  function probeImg(url, minW) { return new Promise(function (ok) { var im = new Image(), tm0 = setTimeout(function () { ok(false); }, 8000); im.onload = function () { clearTimeout(tm0); ok(im.naturalWidth >= (minW || 60) && im.naturalHeight >= 80); }; im.onerror = function () { clearTimeout(tm0); ok(false); }; im.src = url; }); }
+  function gCool() { return !!CV.gcool && Date.now() < CV.gcool; }
   async function gbGet(q, max) {
-    var url = 'https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=' + (max || 10) + '&q=' + encodeURIComponent(q);
-    for (var t = 0; t < 4; t++) {
+    if (gCool()) throw { code: 'http', status: 429 };
+    var key = lsGet('wl.gbkey') || '';
+    var url = 'https://www.googleapis.com/books/v1/volumes?printType=books&maxResults=' + (max || 10) + '&q=' + encodeURIComponent(q) + (key ? '&key=' + encodeURIComponent(key) : '');
+    for (var t = 0; t < 2; t++) {
       try { return await getJson(url); }
       catch (e) {
-        if (e && (e.status === 429 || e.status === 403)) { CV.limited = true; await sleep(3500 * Math.pow(2, t)); continue; }
+        if (e && (e.status === 429 || e.status === 403)) { CV.limited = true; if (t === 0) { await sleep(1500); continue; } CV.gcool = Date.now() + 120000; throw e; }
         throw e;
       }
     }
-    CV.blocked = true; throw { code: 'http', status: 429 };
   }
   function amazonCover(isbn10) { return 'https://m.media-amazon.com/images/P/' + isbn10 + '.01.LZZZZZZZ.jpg'; }
   async function quickCover(r) {
@@ -3817,20 +3819,20 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
       return base;
     }
     function complete() { var b = merged(); return !!(b && b.posterUrl && b.synopsis); }
-    for (k = 0; k < ids.length && !cands.length; k++) {
-      try { d = await gbGet('isbn:' + ids[k], 5); rs = (d.items || []).map(fromGoogle).filter(Boolean); rs.forEach(function (r) { r._sc = 9; cands.push(r); }); }
-      catch (e) { if (CV.blocked) throw e; }
-    }
-    if (mt && !complete()) {
-      var qs = ['intitle:"' + mt + '"' + (au ? ' inauthor:"' + au + '"' : ''), mt + (au ? ' ' + au : ''), 'intitle:"' + mt + '"'];
-      for (q = 0; q < qs.length && !complete(); q++) {
-        try { d = await gbGet(qs[q], 10); push((d.items || []).map(fromGoogle).filter(Boolean)); } catch (e) { if (CV.blocked) throw e; }
-      }
-    }
     if (mt && !complete()) {
       var olq = ['title=' + encodeURIComponent(mt) + (au ? '&author=' + encodeURIComponent(au) : ''), 'q=' + encodeURIComponent(mt + (au ? ' ' + au : ''))];
       for (q = 0; q < olq.length && !complete(); q++) {
-        try { var o = await getJson('https://openlibrary.org/search.json?limit=10&fields=' + OLF + '&' + olq[q]); push((o.docs || []).map(fromOL).filter(Boolean)); } catch (e) {}
+        try { var o = await getJson('https://openlibrary.org/search.json?limit=10&fields=' + OLF + '&' + olq[q]); push((o.docs || []).map(fromOL).filter(Boolean)); } catch (e) { CV.olerr = (CV.olerr || 0) + 1; }
+      }
+    }
+    for (k = 0; k < ids.length && !cands.length && !complete() && !gCool(); k++) {
+      try { d = await gbGet('isbn:' + ids[k], 5); rs = (d.items || []).map(fromGoogle).filter(Boolean); rs.forEach(function (r) { r._sc = 9; cands.push(r); }); }
+      catch (e) {}
+    }
+    if (mt && !complete() && !gCool()) {
+      var qs = ['intitle:"' + mt + '"' + (au ? ' inauthor:"' + au + '"' : ''), mt + (au ? ' ' + au : ''), 'intitle:"' + mt + '"'];
+      for (q = 0; q < qs.length && !complete() && !gCool(); q++) {
+        try { d = await gbGet(qs[q], 10); push((d.items || []).map(fromGoogle).filter(Boolean)); } catch (e) {}
       }
     }
     var best = merged();
@@ -3875,27 +3877,35 @@ body { background: radial-gradient(900px 520px at 100% -6%, var(--glow-a), trans
   async function runCovers() {
     if (CV.run || MODE !== 'site') return;
     var list = missingCovers(); if (!list.length) { paintCoverCard(); return; }
-    CV.run = true; CV.stop = false; CV.limited = false; CV.blocked = false;
+    CV.run = true; CV.stop = false; CV.limited = false; CV.blocked = false; CV.olerr = 0; CV.gcool = 0;
     $('#btn-covers').hidden = true; $('#btn-covers-stop').hidden = false;
     var nC = 0, nS = 0, nK = 0, done = 0;
     var pre = {};
     list.forEach(function (it) { if (!(it.categories || []).length) { var c0 = autoCats(it.title, it.synopsis || '', it.bd); if (c0.length) { it.categories = c0; it.updatedAt = Date.now(); nK++; pre[it.id] = 1; } } });
     persistSite(); render();
-    for (var i = 0; i < list.length && !CV.stop; i++) {
-      var it0 = list[i];
-      if (it0.posterUrl && it0.synopsis && (it0.categories || []).length) { done++; continue; }
-      note('#cv-note', 'Recherche… ' + (i + 1) + ' / ' + list.length + ' · ' + nC + ' couverture(s), ' + nS + ' résumé(s), ' + nK + ' catégorie(s)');
-      var info = null; try { info = await findBookInfo(it0); } catch (e) { if (CV.blocked) { CV.stop = true; break; } }
-      var pt = enrichPatch(pre[it0.id] ? Object.assign({}, it0, { categories: [] }) : it0, info); done++;
-      if (pt) { if (pt.posterUrl) nC++; if (pt.synopsis) nS++; if (pt.categories && !(it0.categories || []).length) nK++; Object.assign(it0, pt, { updatedAt: Date.now() }); if ((nC + nS) % 8 === 0) { persistSite(); render(); } }
-      await sleep(CV.limited ? 900 : 450);
+    var idx = 0, proc = 0;
+    note('#cv-note', 'Recherche… 0 / ' + list.length);
+    async function work() {
+      while (!CV.stop) {
+        var i = idx++; if (i >= list.length) return;
+        var it0 = list[i];
+        if (it0.posterUrl && it0.synopsis && (it0.categories || []).length) { proc++; continue; }
+        var info = null; try { info = await findBookInfo(it0); } catch (e) {}
+        var pt = enrichPatch(pre[it0.id] ? Object.assign({}, it0, { categories: [] }) : it0, info); proc++;
+        if (pt) { if (pt.posterUrl) nC++; if (pt.synopsis) nS++; if (pt.categories && !(it0.categories || []).length) nK++; Object.assign(it0, pt, { updatedAt: Date.now() }); }
+        note('#cv-note', 'Recherche… ' + proc + ' / ' + list.length + ' · ' + nC + ' couverture(s), ' + nS + ' résumé(s), ' + nK + ' catégorie(s)' + (gCool() ? ' · Google fait une pause, je continue avec Open Library' : ''));
+        if (proc % 6 === 0) { persistSite(); render(); }
+        await sleep(gCool() ? 250 : 120);
+      }
     }
+    await Promise.all([work(), work(), work()]);
     var found = nC;
     persistSite(); CV.run = false;
     $('#btn-covers').hidden = false; $('#btn-covers-stop').hidden = true;
     render();
     var left = missingCovers().length;
     note('#cv-note', nC + ' couverture(s), ' + nS + ' résumé(s) et ' + nK + ' livre(s) classé(s) en catégories.' + (left ? ' ' + left + ' livre(s) restent incomplets (introuvables en ligne) : tu peux les compléter à la main.' : ' Tout est complet.') + (CV.blocked ? ' Google a limité les demandes : relance dans quelques minutes, il continuera avec les livres restants.' : ''));
+    if (!nC && !nS && CV.olerr > 3) note('#cv-note', 'Je n’arrive pas à joindre Open Library (réseau ou blocage). Vérifie ta connexion Internet, désactive un éventuel bloqueur de pub pour cette page, puis réessaie.');
   }
   $('#btn-rawg-save').addEventListener('click', saveRawgKey);
   $('#btn-rawg-clear').addEventListener('click', function () { try { localStorage.removeItem('wl.rawg'); } catch (e) {} $('#f-rawg').value = ''; $('#rawg-note').textContent = 'Clé retirée.'; $('#rawg-note').hidden = false; });
